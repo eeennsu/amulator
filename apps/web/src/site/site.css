@@ -1,4 +1,9 @@
 @import '@eeennsu/web/themes/base.css';
+/* DS는 글꼴 이름만 갖고 파일을 싣지 않는다. 본문 Pretendard와 font-mono의 JetBrains Mono를 앱이 싣는다. */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/700.css';
 
 /* DS 토큰은 OS 다크 설정을 따라 바뀌는데 body 배경은 브라우저 기본(흰색)이라 글자가 안 보인다. 목차와 챕터 진입점만 이 파일을 쓴다. */
 body {

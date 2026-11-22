@@ -224,8 +224,8 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
               <Text heading='2' size='xl'>
                 진짜 안드로이드 에뮬레이터는
               </Text>
-              {/* 단계 카드의 "더 읽기"와 이름이 겹치지 않게 한다. 트리거의 px-3만큼 당겨 제목과 줄을 맞춘다. */}
-              <Collapsible label='어떻게 다른지 읽기' className='-mx-3'>
+              {/* 단계 카드의 "더 읽기"와 이름이 겹치지 않게 한다. */}
+              <Collapsible label='어떻게 다른지 읽기'>
                 <Prose>
                   <Android components={ANDROID_COMPONENTS} />
                 </Prose>

@@ -1,8 +1,7 @@
-import { Badge, Card, Prose, Stack, Text } from '@eeennsu/web';
+import { Badge, Card, Link, Stack, Text } from '@eeennsu/web';
 
 import { CHAPTERS, type ChapterEntry } from './chapters';
 
-// DS에 링크 컴포넌트가 없어 링크는 Prose의 a 스타일을 빌린다. 제목 크기는 Prose의 h2(xl)보다 작게 lg로 둔다.
 // 링크는 상대경로다. Pages 하위 경로에서도 깨지지 않는다.
 const ChapterItem = ({ chapter }: { chapter: ChapterEntry }) => {
   const heading = `${chapter.number}장 ${chapter.title}`;
@@ -14,11 +13,9 @@ const ChapterItem = ({ chapter }: { chapter: ChapterEntry }) => {
             {heading}
           </Text>
         ) : (
-          <Prose>
-            <h2 className='text-lg'>
-              <a href={`chapter.html?n=${chapter.number}`}>{heading}</a>
-            </h2>
-          </Prose>
+          <h2>
+            <Link label={heading} href={`chapter.html?n=${chapter.number}`} size='lg' />
+          </h2>
         )}
         <Text size='sm'>{chapter.summary}</Text>
         {chapter.status === 'soon' && (
@@ -42,8 +39,6 @@ export const SiteHome = () => (
         <ChapterItem key={chapter.number} chapter={chapter} />
       ))}
     </Stack>
-    <Prose>
-      <a href='emulator.html'>에뮬레이터 열기</a>
-    </Prose>
+    <Link label='에뮬레이터 열기' href='emulator.html' className='self-start' />
   </Stack>
 );

@@ -42,11 +42,17 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core
       '@eeennsu/web':
-        specifier: 0.5.0
-        version: 0.5.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.3)
+        specifier: 0.6.0
+        version: 0.6.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.3)
+      '@fontsource/jetbrains-mono':
+        specifier: 5.3.0
+        version: 5.3.0
       '@xterm/xterm':
         specifier: ^6.0.0
         version: 6.0.0
+      pretendard:
+        specifier: 1.3.9
+        version: 1.3.9
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -241,16 +247,16 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@eeennsu/tokens@0.5.0':
-    resolution: {integrity: sha512-hYahHDOi0lYoDfbk9Zago5mNLgkJ1fcyxyRFj+TLpA1DusfB2a0nZIzfsX3RZhhIP00gDBTST8nxlTnclOBN7g==}
+  '@eeennsu/tokens@0.6.0':
+    resolution: {integrity: sha512-wdN7/KBgxYysAYhARCltfuk27tP65nw1qbNxn4tse6KOk/C1el6H5QLhZFJCmLijTnTSzaX9gW2cFdJ9hw2xlA==}
     peerDependencies:
       '@types/react': '*'
     peerDependenciesMeta:
       '@types/react':
         optional: true
 
-  '@eeennsu/web@0.5.0':
-    resolution: {integrity: sha512-MZHJA/9eyA+5IerLovp2Ambm3kKzRaijsBCZ5ROUzNFKnJWnltL80xmI0LjnsTFSd0WxYJp5/OiuW+hwHWNOXQ==}
+  '@eeennsu/web@0.6.0':
+    resolution: {integrity: sha512-NZgsCNuX4xLnyqDYsHmnZLmt1uGZA+EYlHDlRvG87W7q+FLBOCB9VsYofS6wdawyblZVsinan9OViDQI6Rjsnw==}
     peerDependencies:
       react: '>=19'
       react-dom: '>=19'
@@ -465,6 +471,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/jetbrains-mono@5.3.0':
+    resolution: {integrity: sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1781,6 +1790,9 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
+  pretendard@1.3.9:
+    resolution: {integrity: sha512-PaQAADyLY5v4kYFwkpSJHbSSYIkiriY/1xXw75TKoZ9UQQqeU+tvP05yTdZAWibiIYoo8ZKtRv8PM7w0IaywSw==}
+
   prettier@3.9.10:
     resolution: {integrity: sha512-skGHTH1Yb9QvaTC4hWnRTzEYtCpApF0UMBPz+t/0ZPzP8ihefo/btKd+QA7pUE0fEwA1SbS/NmhyEcstdXOIdA==}
     engines: {node: '>=14'}
@@ -2255,14 +2267,14 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@eeennsu/tokens@0.5.0(@types/react@19.3.0)':
+  '@eeennsu/tokens@0.6.0(@types/react@19.3.0)':
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@eeennsu/web@0.5.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.3)':
+  '@eeennsu/web@0.6.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.3)':
     dependencies:
       '@base-ui/react': 1.8.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@eeennsu/tokens': 0.5.0(@types/react@19.3.0)
+      '@eeennsu/tokens': 0.6.0(@types/react@19.3.0)
       lucide-react: 1.41.0(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -2401,6 +2413,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/jetbrains-mono@5.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -3806,6 +3820,8 @@ snapshots:
       source-map-js: 1.2.2
 
   prelude-ls@1.2.1: {}
+
+  pretendard@1.3.9: {}
 
   prettier@3.9.10: {}
 

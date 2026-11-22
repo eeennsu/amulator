@@ -5,10 +5,12 @@ import {
   Card,
   CodeBlock,
   Collapsible,
-  Icon,
+  Link,
   Prose,
   Stack,
+  Stepper,
   Text,
+  type StepItem,
 } from '@eeennsu/web';
 import { createContext, useContext, type ReactNode } from 'react';
 
@@ -41,7 +43,7 @@ const Try = () => {
     <Box className={SECTION_CLASS}>
       <Stack className='gap-3'>
         <Stack direction='row' align='center' justify='between' className='gap-2'>
-          <Text heading='3' size='lg'>
+          <Text heading='2' size='lg'>
             해 보기
           </Text>
           <Badge>{`${state.done}/${state.actions.length} 해 봄`}</Badge>
@@ -72,15 +74,14 @@ const Aside = ({ children }: { children?: ReactNode }) => (
   <Prose className='border-s-4 border-border ps-4 text-fg-muted'>{children}</Prose>
 );
 
-// 트리거와 패널의 px-3만큼 당겨 접힌 글이 본문 문단과 같은 줄에서 시작하게 한다.
 const More = ({ children }: { children?: ReactNode }) => (
-  <Collapsible label='더 읽기' className='-mx-3'>
+  <Collapsible label='더 읽기'>
     <Aside>{children}</Aside>
   </Collapsible>
 );
 
 const Quiz = ({ question, children }: { question: string; children?: ReactNode }) => (
-  <Collapsible label={question} className='-mx-3'>
+  <Collapsible label={question}>
     <Aside>{children}</Aside>
   </Collapsible>
 );
@@ -89,7 +90,7 @@ const Quiz = ({ question, children }: { question: string; children?: ReactNode }
 const Checks = ({ children }: { children?: ReactNode }) => (
   <Box className={SECTION_CLASS}>
     <Stack className='gap-2'>
-      <Text heading='3' size='lg'>
+      <Text heading='2' size='lg'>
         확인 질문
       </Text>
       <div>{children}</div>
@@ -98,29 +99,6 @@ const Checks = ({ children }: { children?: ReactNode }) => (
 );
 
 const MDX_COMPONENTS = { Try, More, Quiz, Checks, CodeBlock };
-
-type StepState = 'done' | 'current' | 'upcoming';
-
-const MARKER_CLASS = 'flex size-6 shrink-0 items-center justify-center rounded-full';
-
-const Marker = ({ state, number }: { state: StepState; number: number }) => {
-  if (state === 'done') {
-    return (
-      <Box className={`${MARKER_CLASS} bg-brand`}>
-        <Icon name='check' size='sm' className='text-fg-on-brand' />
-      </Box>
-    );
-  }
-  return (
-    <Box
-      className={`${MARKER_CLASS} ${state === 'current' ? 'border-2 border-brand' : 'border border-border'}`}
-    >
-      <Text size='sm' tone='muted' className={state === 'current' ? 'text-fg-brand' : undefined}>
-        {String(number)}
-      </Text>
-    </Box>
-  );
-};
 
 type Props = {
   steps: readonly ChapterStep[];
@@ -152,104 +130,51 @@ const CurrentStep = ({
   const nextStep = steps[current + 1];
   const allDone = done >= step.actions.length;
   return (
-    <div aria-current='step'>
-      <Card>
-        <Stack className='gap-4'>
-          <Stack direction='row' align='center' className='gap-4'>
-            <Marker state='current' number={current + 1} />
-            <Text heading='2' size='xl'>
-              {step.title}
-            </Text>
-          </Stack>
-          <Prose>
-            <TryContext value={{ actions: step.actions, done, last, busy, onTry }}>
-              <Body components={MDX_COMPONENTS} />
-            </TryContext>
-          </Prose>
-          <Stack direction='row' align='center' wrap className='gap-2'>
-            {nextStep !== undefined && (
-              <Button
-                label={`다음: ${nextStep.title} →`}
-                variant={allDone ? 'primary' : 'secondary'}
-                disabled={busy}
-                onClick={() => onSelect(current + 1)}
-              />
-            )}
-            {nextStep === undefined && allDone && (
-              <>
-                <Text tone='muted'>{END_TEXT}</Text>
-                {/* DS에 링크 컴포넌트가 없어 Prose의 a 스타일을 빌린다(목차 링크와 같다). */}
-                <Prose>
-                  <a href='./'>← 목차</a>
-                </Prose>
-              </>
-            )}
-            <Button label='↺ 처음 상태로' variant='ghost' disabled={busy} onClick={onRestart} />
-          </Stack>
+    <Card>
+      <Stack className='gap-4'>
+        <Prose>
+          <TryContext value={{ actions: step.actions, done, last, busy, onTry }}>
+            <Body components={MDX_COMPONENTS} />
+          </TryContext>
+        </Prose>
+        <Stack direction='row' align='center' wrap className='gap-2'>
+          {nextStep !== undefined && (
+            <Button
+              label={`다음: ${nextStep.title} →`}
+              variant={allDone ? 'primary' : 'secondary'}
+              disabled={busy}
+              onClick={() => onSelect(current + 1)}
+            />
+          )}
+          {nextStep === undefined && allDone && (
+            <>
+              <Text tone='muted'>{END_TEXT}</Text>
+              <Link label='← 목차' href='./' />
+            </>
+          )}
+          <Button label='↺ 처음 상태로' variant='ghost' disabled={busy} onClick={onRestart} />
         </Stack>
-      </Card>
-    </div>
+      </Stack>
+    </Card>
   );
 };
 
-// 지난 단계는 다시 펼치는 버튼이라 시작 상태를 만드는 동안은 비활성이다. 접힌 제목도 제목 목차에 남도록 h2로 감싼다.
-const DoneRow = ({
-  title,
-  number,
-  busy,
-  onOpen,
-}: {
-  title: string;
-  number: number;
-  busy: boolean;
-  onOpen: () => void;
-}) => (
-  <Stack direction='row' align='center' className='gap-4 px-6'>
-    <Marker state='done' number={number} />
-    <h2 className='min-w-0 flex-1'>
-      <span className='sr-only'>완료: </span>
-      {/* 버튼 안쪽 px-4만큼 당겨 남은 단계 제목과 같은 줄에서 시작하게 한다. */}
-      <Button
-        label={title}
-        variant='ghost'
-        disabled={busy}
-        className='-ms-4 w-full justify-start'
-        onClick={onOpen}
-      />
-    </h2>
-  </Stack>
-);
-
-const UpcomingRow = ({ title, number }: { title: string; number: number }) => (
-  <Stack direction='row' align='center' className='gap-4 px-6 py-2'>
-    <Marker state='upcoming' number={number} />
-    <h2>
-      <span className='sr-only'>남은 단계: </span>
-      <Text tone='muted'>{title}</Text>
-    </h2>
-  </Stack>
-);
-
-// 지금 단계만 카드로 펼치고, 지난·남은 단계는 표면 없이 번호와 제목 한 줄로 둔다.
+// 지금 단계만 카드로 펼치고, 지난·남은 단계는 제목 한 줄로 둔다.
+// Stepper에는 비활성 상태가 없다. 시작 상태를 만드는 동안 지난 단계를 누르면 onSelect가 무시한다.
 export const StepList = (props: Props) => {
-  const { steps, current, reached, busy, onSelect } = props;
+  const { steps, current, reached, onSelect } = props;
+  const items: StepItem<'web'>[] = steps.map((step, index) => ({
+    value: String(index),
+    label: step.title,
+    content: index === current ? <CurrentStep {...props} /> : undefined,
+  }));
   return (
-    <Stack className='gap-2'>
-      {steps.map((step, index) => {
-        if (index === current) return <CurrentStep key={index} {...props} />;
-        if (index <= reached) {
-          return (
-            <DoneRow
-              key={index}
-              title={step.title}
-              number={index + 1}
-              busy={busy}
-              onOpen={() => onSelect(index)}
-            />
-          );
-        }
-        return <UpcomingRow key={index} title={step.title} number={index + 1} />;
-      })}
-    </Stack>
+    <Stepper
+      label='이 장의 단계'
+      items={items}
+      value={String(current)}
+      reached={String(reached)}
+      onValueChange={(value) => onSelect(Number(value))}
+    />
   );
 };
