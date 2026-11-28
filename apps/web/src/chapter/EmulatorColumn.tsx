@@ -181,15 +181,18 @@ export const EmulatorColumn = ({
   return (
     <Card className='p-4'>
       <Stack className='gap-4'>
-        <RunHead controller={controller} state={state} busy={busy} />
-        {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
-        <div role='status'>
-          {notice !== '' && (
-            <Text size='sm' tone='danger'>
-              {notice}
-            </Text>
-          )}
-        </div>
+        {/* 낭독 영역은 늘 두되, 비었을 때 버튼 줄과 탭 사이에 간격이 하나 더 생기지 않게 버튼 줄과 한 덩어리로 묶는다. */}
+        <Box>
+          <RunHead controller={controller} state={state} busy={busy} />
+          {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
+          <div role='status'>
+            {notice !== '' && (
+              <Text size='sm' tone='danger' className='mt-2 block'>
+                {notice}
+              </Text>
+            )}
+          </div>
+        </Box>
         <Tabs
           label='들여다보기'
           items={items}

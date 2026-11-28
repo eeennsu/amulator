@@ -192,12 +192,14 @@ export const StepList = (props: Props) => {
     <Stack className='gap-8'>
       <StepTabs {...props} />
       <Stack className='gap-6'>
-        <div ref={titleRef} tabIndex={-1} className='scroll-mt-6'>
-          <Text heading='2' size='3xl'>
+        {/* 조작 요소가 아니라 Tab으로 오지 않는다. 포커스는 낭독 위치를 옮기려는 것이라 윤곽을 그리지 않는다. */}
+        <div ref={titleRef} tabIndex={-1} className='scroll-mt-6 outline-none'>
+          <Text heading='2' size='3xl' className='text-balance'>
             {step.title}
           </Text>
         </div>
-        <Prose>
+        {/* 마지막 줄에 어절 하나만 남지 않게 한다. */}
+        <Prose className='text-pretty'>
           <TryContext value={{ actions: step.actions, done, last, busy, onTry, checksSlot }}>
             <Body components={MDX_COMPONENTS} />
           </TryContext>
