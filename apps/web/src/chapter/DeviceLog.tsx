@@ -1,11 +1,10 @@
-import { Table, Text, type TableColumn } from '@eeennsu/web';
-
 import type { DeviceAccess } from '@amulator/core/bus';
 
 import { BYTE_HEX_WIDTH, formatHex } from './format';
+import { DataTable, Muted, type Column } from './ui';
 
 const RECENT_COUNT = 32;
-const COLUMNS: TableColumn[] = [
+const COLUMNS: Column[] = [
   { label: '장치' },
   { label: '읽기·쓰기' },
   { label: '주소' },
@@ -17,17 +16,17 @@ const KIND_LABELS = { read: '읽기', write: '쓰기' } as const;
 type Props = { accesses: readonly DeviceAccess[] };
 
 export const DeviceLog = ({ accesses }: Props) => {
-  if (accesses.length === 0) return <Text tone='muted'>아직 장치 접근이 없다</Text>;
+  if (accesses.length === 0) return <Muted>아직 장치 접근이 없다</Muted>;
 
-  const rows = accesses.slice(-RECENT_COUNT).map(({ device, kind, address, width, value }) => ({
-    cells: [
+  const rows = accesses
+    .slice(-RECENT_COUNT)
+    .map(({ device, kind, address, width, value }) => [
       device,
       KIND_LABELS[kind],
       formatHex(address),
       `${width}바이트`,
       formatHex(value, width * BYTE_HEX_WIDTH),
-    ],
-  }));
+    ]);
 
-  return <Table label='장치 기록' columns={COLUMNS} rows={rows} />;
+  return <DataTable label='장치 기록' columns={COLUMNS} rows={rows} />;
 };

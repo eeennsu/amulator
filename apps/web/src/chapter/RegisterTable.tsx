@@ -1,4 +1,3 @@
-import { Table, type TableColumn, type TableRow } from '@eeennsu/web';
 import type { ReactNode } from 'react';
 
 import { ABI_REGISTER_NAMES } from '@amulator/core/cpu/disassemble';
@@ -6,9 +5,10 @@ import { INSPECTED_CSRS, type CpuView } from '@amulator/core/inspect';
 
 import { Emphasis } from './Emphasis';
 import { formatHex } from './format';
+import { DataTable, type Column } from './ui';
 
 // 한 줄에 레지스터 둘을 놓아 표 높이를 반으로 줄인다. 한 열로 두면 39줄이라 pc·CSR이 화면 밖으로 밀린다.
-const COLUMNS: TableColumn[] = [
+const COLUMNS: Column[] = [
   { label: '이름' },
   { label: '값', align: 'end' },
   { label: '이름' },
@@ -26,14 +26,17 @@ export const RegisterTable = ({ cpu, changed }: Props) => {
     register === undefined
       ? ['', '']
       : [
-          register.name,
-          <Emphasis key={register.key} on={changed.has(register.key)} hint='바뀜'>
+          <span key={`${register.key}-name`} className='text-panel-ink-2'>
+            {register.name}
+          </span>,
+          <Emphasis key={register.key} on={changed.has(register.key)} tone='changed' hint='바뀜'>
             {formatHex(register.value)}
           </Emphasis>,
         ];
-  const pair = (left: Register | undefined, right: Register | undefined): TableRow => ({
-    cells: [...cells(left), ...cells(right)],
-  });
+  const pair = (left: Register | undefined, right: Register | undefined): ReactNode[] => [
+    ...cells(left),
+    ...cells(right),
+  ];
 
   // pc와 CSR은 차례로 둘씩, x 레지스터는 x0~x15 옆에 x16~x31을 놓는다.
   const control: Register[] = [
@@ -54,5 +57,5 @@ export const RegisterTable = ({ cpu, changed }: Props) => {
     ...x.slice(0, half).map((left, index) => pair(left, x[half + index])),
   ];
 
-  return <Table label='레지스터' columns={COLUMNS} rows={rows} />;
+  return <DataTable label='레지스터' columns={COLUMNS} rows={rows} />;
 };

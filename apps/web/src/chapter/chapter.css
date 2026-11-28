@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+/* 본문 Pretendard와 값·코드의 JetBrains Mono를 앱이 싣는다. */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+/* 색은 역할 이름만 쓴다. 값은 아래 :root 블록이 정하고, 다크는 OS 설정을 따른다. */
+@theme inline {
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-ground: var(--c-ground);
+  --color-surface: var(--c-surface);
+  --color-sunk: var(--c-sunk);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent: var(--c-on-accent);
+  --color-danger: var(--c-danger);
+  --color-focus: var(--c-focus);
+  /* 에뮬레이터 칸은 밝은 화면에서도 늘 어두운 계기판이다. pc는 청록, 바뀐 값은 호박색이다. */
+  --color-panel: var(--c-panel);
+  --color-panel-2: var(--c-panel-2);
+  --color-panel-line: var(--c-panel-line);
+  --color-panel-ink: var(--c-panel-ink);
+  --color-panel-ink-2: var(--c-panel-ink-2);
+  --color-pc: var(--c-pc);
+  --color-pc-soft: var(--c-pc-soft);
+  --color-changed: var(--c-changed);
+  --color-changed-soft: var(--c-changed-soft);
+}
+
+:root {
+  color-scheme: light dark;
+  --c-ground: oklch(1 0 0);
+  --c-surface: oklch(0.982 0.004 250);
+  --c-sunk: oklch(0.955 0.006 250);
+  --c-line: oklch(0.91 0.008 250);
+  --c-ink: oklch(0.22 0.02 260);
+  --c-ink-2: oklch(0.48 0.02 260);
+  --c-accent: oklch(0.47 0.1 170);
+  --c-accent-soft: oklch(0.95 0.03 170);
+  --c-on-accent: oklch(1 0 0);
+  --c-danger: oklch(0.52 0.2 25);
+  --c-focus: oklch(0.55 0.12 170);
+  --c-panel: oklch(0.205 0.02 262);
+  --c-panel-2: oklch(0.255 0.022 262);
+  --c-panel-line: oklch(0.32 0.022 262);
+  --c-panel-ink: oklch(0.94 0.008 262);
+  --c-panel-ink-2: oklch(0.74 0.02 262);
+  --c-pc: oklch(0.82 0.11 180);
+  --c-pc-soft: oklch(0.82 0.11 180 / 0.16);
+  --c-changed: oklch(0.84 0.14 78);
+  --c-changed-soft: oklch(0.84 0.14 78 / 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-ground: oklch(0.18 0.015 262);
+    --c-surface: oklch(0.205 0.016 262);
+    --c-sunk: oklch(0.25 0.018 262);
+    --c-line: oklch(0.3 0.018 262);
+    --c-ink: oklch(0.94 0.008 262);
+    --c-ink-2: oklch(0.73 0.02 262);
+    --c-accent: oklch(0.72 0.12 172);
+    --c-accent-soft: oklch(0.3 0.05 172);
+    --c-on-accent: oklch(0.18 0.015 262);
+    --c-danger: oklch(0.72 0.16 25);
+    --c-focus: oklch(0.72 0.12 172);
+    --c-panel: oklch(0.145 0.014 262);
+    --c-panel-2: oklch(0.2 0.018 262);
+    --c-panel-line: oklch(0.27 0.02 262);
+  }
+}
+
+body {
+  @apply bg-ground font-sans text-ink antialiased;
+}
+
+::selection {
+  background: var(--c-accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+/* 챕터 화면 칸의 canvas는 320x480 속성 비율을 지키며 칸 너비까지 줄어든다. 끌 때 페이지가 스크롤되지 않게 한다. */
+#screen {
+  @apply block h-auto w-full touch-none;
+}
+
+/* MDX 본문. 문단 간격은 직계 자식에만 건다. 유틸리티가 이기도록 components 층에 둔다. */
+@layer components {
+  .ch-prose {
+    font-size: 1rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+  .ch-prose > * + * {
+    margin-top: 1em;
+  }
+  .ch-prose ul {
+    padding-inline-start: 1.25em;
+    list-style: disc;
+  }
+  .ch-prose li + li {
+    margin-top: 0.35em;
+  }
+  .ch-prose li::marker {
+    color: var(--c-ink-2);
+  }
+  .ch-prose > h3 {
+    margin-top: 1.75em;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .ch-prose a {
+    color: var(--c-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--c-line);
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+  }
+  @media (hover: hover) {
+    .ch-prose a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  /* 본문 코드는 칩 없이 글꼴만 바꾼다. 칩 모양은 계기판의 강조 값에만 쓴다. */
+  .ch-prose code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-weight: 600;
+  }
+
+  /* 접기 표식은 열림 상태를 따라 돈다. */
+  .ch-disclosure > summary {
+    list-style: none;
+  }
+  .ch-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ch-disclosure[open] > summary .ch-chevron {
+    rotate: 180deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ch-chevron {
+      transition: rotate 160ms cubic-bezier(0.2, 0, 0, 1);
+    }
+  }
+}

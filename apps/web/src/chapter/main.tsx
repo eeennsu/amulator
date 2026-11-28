@@ -1,14 +1,18 @@
-import { Link, Stack, Text } from '@eeennsu/web';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import '../site/site.css';
+import './chapter.css';
 
 import { CHAPTERS } from '../site/chapters';
 import { ChapterPage } from './ChapterPage';
 import type { ChapterContent } from './types';
+import { TextLink } from './ui';
 
 type Loaded = { content: ChapterContent } | { failure: string };
+
+const Notice = ({ children, tone }: { children: string; tone: 'muted' | 'danger' }) => (
+  <p className={`p-6 ${tone === 'danger' ? 'text-danger' : 'text-ink-2'}`}>{children}</p>
+);
 
 // load가 있는 챕터만 글과 에뮬레이터를 불러온다.
 const LoadedChapter = ({ load }: { load: () => Promise<ChapterContent> }) => {
@@ -31,10 +35,10 @@ const LoadedChapter = ({ load }: { load: () => Promise<ChapterContent> }) => {
     };
   }, [load]);
 
-  if (loaded === undefined) return <Text tone='muted'>불러오는 중</Text>;
+  if (loaded === undefined) return <Notice tone='muted'>불러오는 중</Notice>;
   if ('failure' in loaded) {
     return (
-      <Text tone='danger'>{`챕터를 불러오지 못했다: ${loaded.failure}. 새로 고쳐 다시 연다.`}</Text>
+      <Notice tone='danger'>{`챕터를 불러오지 못했다: ${loaded.failure}. 새로 고쳐 다시 연다.`}</Notice>
     );
   }
   return <ChapterPage content={loaded.content} />;
@@ -45,14 +49,21 @@ const ChapterRoute = () => {
   const chapter = CHAPTERS.find((entry) => String(entry.number) === n);
 
   return (
-    <Stack className='mx-auto max-w-7xl gap-6 p-4 lg:p-8'>
-      <Link label='← 목차' href='./' className='self-start' />
-      <Text heading='1' size='2xl'>
-        {chapter === undefined ? '없는 챕터다' : `${chapter.number}장 ${chapter.title}`}
-      </Text>
+    <>
+      {/* 화면 끝까지 쓰는 머리 띠다. 장 제목이 이 화면에서 가장 큰 글자다. */}
+      <header className='flex flex-col gap-2 border-b border-line px-5 pt-5 pb-6 lg:px-8 lg:pt-6'>
+        <TextLink label='목차' href='./' />
+        <h1 className='text-[2rem] leading-tight font-bold tracking-[-0.02em] text-ink lg:text-[2.5rem]'>
+          {chapter === undefined ? '없는 챕터다' : `${chapter.number}장 ${chapter.title}`}
+        </h1>
+      </header>
       {chapter !== undefined &&
-        (chapter.load === undefined ? <Text>준비 중</Text> : <LoadedChapter load={chapter.load} />)}
-    </Stack>
+        (chapter.load === undefined ? (
+          <Notice tone='muted'>준비 중</Notice>
+        ) : (
+          <LoadedChapter load={chapter.load} />
+        ))}
+    </>
   );
 };
 

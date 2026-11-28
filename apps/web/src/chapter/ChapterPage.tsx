@@ -1,4 +1,3 @@
-import { Box, Card, CodeBlock, Collapsible, Prose, Stack, Text } from '@eeennsu/web';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { CpuView } from '@amulator/core/inspect';
@@ -8,16 +7,18 @@ import type { MachineView } from '../messages';
 import { changedFields } from './changes';
 import { EmulatorColumn } from './EmulatorColumn';
 import { createStepRunner } from './runner';
-import { StepList } from './StepList';
+import { StepBody, StepNav } from './StepList';
 import { resultText } from './tryText';
 import type { ChapterContent, ChapterStep, InspectTab, TryAction } from './types';
+import { Disclosure } from './ui';
 
 // 비교 상자 끝의 출처 목록은 본문보다 한 단계 작고 흐리게 둔다.
 const Sources = ({ children }: { children?: ReactNode }) => (
-  <div className='space-y-2 text-sm text-fg-muted'>{children}</div>
+  <div className='space-y-2 text-sm text-ink-2'>{children}</div>
 );
 
-const ANDROID_COMPONENTS = { CodeBlock, Sources };
+const ANDROID_COMPONENTS = { Sources };
+
 const NO_CHANGES: ReadonlySet<string> = new Set();
 const UNKNOWN_ERROR = '알 수 없는 오류가 났다';
 
@@ -189,9 +190,34 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
       : '';
 
   // 한국어는 어절 단위로 줄을 바꾸고, 그래도 넘치는 긴 코드 조각만 글자 단위로 끊는다.
+  // 단계 목록·글·계기판 세 칸이다. 좁은 화면에서는 단계 띠, 글, 계기판 순으로 쌓인다.
   return (
-    <Box className='grid gap-6 break-keep wrap-break-word lg:grid-cols-5'>
-      <Box className='min-w-0 lg:col-span-3'>
+    <div className='grid grid-cols-[minmax(0,1fr)] break-keep wrap-break-word lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,37rem)]'>
+      <nav className='min-w-0 border-b border-line px-3 py-2 lg:sticky lg:top-0 lg:self-start lg:border-b-0 lg:px-3 lg:py-8'>
+        <StepNav steps={steps} current={current} reached={reached} onSelect={select} />
+      </nav>
+      <div className='min-w-0 px-5 py-8 lg:px-12 lg:py-10 [&>*]:mx-auto [&>*]:max-w-[42rem]'>
+        <StepBody
+          steps={steps}
+          current={current}
+          done={ready ? settled.done : 0}
+          last={ready ? settled.last : undefined}
+          busy={busy}
+          onSelect={select}
+          onRestart={restartStep}
+          onTry={perform}
+        />
+        <section className='mt-16 border-t border-line pt-8'>
+          <h2 className='text-xl font-bold text-ink'>진짜 안드로이드 에뮬레이터는</h2>
+          {/* 단계 카드의 "더 읽기"와 이름이 겹치지 않게 한다. */}
+          <Disclosure label='어떻게 다른지 읽기' className='mt-2'>
+            <div className='ch-prose'>
+              <Android components={ANDROID_COMPONENTS} />
+            </div>
+          </Disclosure>
+        </section>
+      </div>
+      <div className='min-w-0 bg-panel [scrollbar-color:var(--c-panel-line)_transparent] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:overscroll-contain'>
         <EmulatorColumn
           screenRef={screenRef}
           terminalRef={terminalRef}
@@ -205,35 +231,7 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
           status={status}
           notice={visibleNotice}
         />
-      </Box>
-      <Box className='min-w-0 lg:col-span-2'>
-        <Stack className='gap-6'>
-          <StepList
-            steps={steps}
-            current={current}
-            reached={reached}
-            done={ready ? settled.done : 0}
-            last={ready ? settled.last : undefined}
-            busy={busy}
-            onSelect={select}
-            onRestart={restartStep}
-            onTry={perform}
-          />
-          <Card>
-            <Stack className='gap-4'>
-              <Text heading='2' size='xl'>
-                진짜 안드로이드 에뮬레이터는
-              </Text>
-              {/* 단계 카드의 "더 읽기"와 이름이 겹치지 않게 한다. */}
-              <Collapsible label='어떻게 다른지 읽기'>
-                <Prose>
-                  <Android components={ANDROID_COMPONENTS} />
-                </Prose>
-              </Collapsible>
-            </Stack>
-          </Card>
-        </Stack>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };

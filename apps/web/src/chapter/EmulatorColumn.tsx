@@ -1,4 +1,3 @@
-import { Badge, Button, Stack, Tabs, Text, type TabItem } from '@eeennsu/web';
 import { useEffect, type RefObject } from 'react';
 
 import type { DeviceAccess } from '@amulator/core/bus';
@@ -11,6 +10,7 @@ import { formatHex } from './format';
 import { MemoryView } from './MemoryView';
 import { RegisterTable } from './RegisterTable';
 import type { InspectTab } from './types';
+import { Button, Muted, Tabs, type TabItem } from './ui';
 import { usePeek } from './usePeek';
 
 const INSTRUCTION_BYTES = 4;
@@ -20,16 +20,39 @@ const TAB_LABELS: Record<InspectTab, string> = {
   devices: '장치 기록',
 };
 
+// 에뮬레이터 칸은 어두운 계기판이고, 맨 위 실행 상자의 pc 값이 이 칸의 앵커다.
+const LOOK = {
+  run: 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-5 rounded-lg border border-panel-line bg-panel-2 p-5',
+  pcLabel: 'font-mono text-sm text-panel-ink-2',
+  pcValue: 'font-mono text-[2.25rem] leading-none font-semibold text-pc',
+  instruction: 'font-mono text-base text-panel-ink',
+  meta: 'text-sm text-panel-ink-2',
+  screen:
+    'w-20 overflow-hidden rounded-md bg-black outline outline-1 -outline-offset-1 outline-panel-line',
+};
+
 const isInspectTab = (value: string): value is InspectTab => Object.hasOwn(TAB_LABELS, value);
+
+// 실행 중·쉬는 중 표시는 점과 글자로 보인다. 색만으로 상태를 말하지 않는다.
+const StateMark = ({ label, live }: { label: string; live: boolean }) => (
+  <span className={`inline-flex items-center gap-2 ${LOOK.meta}`}>
+    <span
+      aria-hidden='true'
+      className={`size-2 rounded-full ${live ? 'bg-current motion-safe:animate-pulse' : 'border border-current'}`}
+    />
+    {label}
+  </span>
+);
 
 type RunLineProps = {
   controller: EmulatorController | undefined;
   state: MachineView | undefined;
   busy: boolean;
+  notice: string;
 };
 
 // 멈춘 상태마다 pc의 명령어 4바이트를 읽어 역어셈블 한 줄로 보인다.
-const RunLine = ({ controller, state, busy }: RunLineProps) => {
+const RunLine = ({ controller, state, busy, notice }: RunLineProps) => {
   const paused = state !== undefined && state.paused ? state : undefined;
   const pc = paused?.cpu.pc ?? 0;
   const peek = usePeek(controller, paused, pc, INSTRUCTION_BYTES);
@@ -48,43 +71,57 @@ const RunLine = ({ controller, state, busy }: RunLineProps) => {
   const send = (type: 'pause' | 'resume') => controller?.send({ type });
 
   return (
-    <Stack direction='row' align='center' wrap className='gap-2'>
-      <Button
-        label='멈춤'
-        size='sm'
-        variant='secondary'
-        disabled={busy}
-        onClick={() => send('pause')}
-      />
-      <Button
-        label='한 단계'
-        size='sm'
-        variant='secondary'
-        disabled={busy || paused === undefined}
-        onClick={() => controller?.send({ type: 'step', count: 1 })}
-      />
-      <Button
-        label='계속'
-        size='sm'
-        variant='secondary'
-        disabled={busy}
-        onClick={() => send('resume')}
-      />
+    <div className='flex min-w-0 flex-col gap-5'>
       {/* worker는 실행 중에 state를 보내지 않는다. 그때의 pc·idle은 resume 순간 값이라 보이지 않는다. */}
-      {state === undefined ? (
-        <Text size='sm' tone='muted'>
-          시작 상태를 만드는 중
-        </Text>
-      ) : paused === undefined ? (
-        <Badge variant='secondary'>실행 중</Badge>
-      ) : (
-        <>
-          <Text size='sm'>{`pc ${formatHex(paused.cpu.pc)}`}</Text>
-          {instruction !== '' && <Text size='sm'>{instruction}</Text>}
-          {paused.cpu.idle && <Badge variant='secondary'>쉬는 중(wfi)</Badge>}
-        </>
-      )}
-    </Stack>
+      <div className='flex min-h-[4.5rem] flex-col justify-end gap-2.5'>
+        {state === undefined ? (
+          <StateMark label='시작 상태를 만드는 중' live />
+        ) : paused === undefined ? (
+          <StateMark label='실행 중' live />
+        ) : (
+          <>
+            <p className='flex items-baseline gap-3'>
+              <span className={LOOK.pcLabel}>pc</span>
+              <span className={`${LOOK.pcValue} tabular-nums`}>{formatHex(paused.cpu.pc)}</span>
+            </p>
+            <p className='flex flex-wrap items-center gap-x-4 gap-y-1'>
+              {instruction !== '' && <code className={LOOK.instruction}>{instruction}</code>}
+              {paused.cpu.idle && <StateMark label='쉬는 중(wfi)' live={false} />}
+            </p>
+          </>
+        )}
+      </div>
+      <div className='flex flex-wrap items-center gap-2'>
+        <Button
+          label='멈춤'
+          icon='pause'
+          size='sm'
+          variant='tool'
+          disabled={busy}
+          onClick={() => send('pause')}
+        />
+        <Button
+          label='한 단계'
+          icon='step'
+          size='sm'
+          variant='tool'
+          disabled={busy || paused === undefined}
+          onClick={() => controller?.send({ type: 'step', count: 1 })}
+        />
+        <Button
+          label='계속'
+          icon='play'
+          size='sm'
+          variant='tool'
+          disabled={busy}
+          onClick={() => send('resume')}
+        />
+        {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
+        <div role='status' className='basis-full'>
+          {notice !== '' && <p className='text-sm font-semibold text-panel-ink'>{notice}</p>}
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -102,7 +139,7 @@ type Props = {
   notice: string;
 };
 
-// 화면과 터미널은 Tabs 밖에 둔다. DS Tabs는 숨은 패널을 마운트하지 않아서, 안에 두면 탭을 바꿀 때 에뮬레이터가 다시 켜진다.
+// 화면과 터미널은 탭 밖에 둔다. 탭은 숨은 패널을 그리지 않아서, 안에 두면 탭을 바꿀 때 에뮬레이터가 다시 켜진다.
 export const EmulatorColumn = ({
   screenRef,
   terminalRef,
@@ -121,15 +158,15 @@ export const EmulatorColumn = ({
     controller?.send({ type: 'trace', enabled: devicesOpen });
   }, [controller, devicesOpen]);
 
-  const items: TabItem[] = [
+  const items: TabItem<InspectTab>[] = [
     {
       value: 'registers',
       label: TAB_LABELS.registers,
       content:
         state === undefined ? (
-          <Text tone='muted'>시작 상태를 만드는 중이다</Text>
+          <Muted>시작 상태를 만드는 중이다</Muted>
         ) : !state.paused ? (
-          <Text tone='muted'>멈추면 레지스터가 보인다</Text>
+          <Muted>멈추면 레지스터가 보인다</Muted>
         ) : (
           <RegisterTable cpu={state.cpu} changed={changed} />
         ),
@@ -143,31 +180,12 @@ export const EmulatorColumn = ({
   ];
 
   return (
-    <Stack className='gap-4'>
-      {/* canvas 크기는 site.css의 #screen이 정한다. 비어 있어도 화면으로 읽히게 표면 색을 깐다. */}
-      <div
-        ref={screenRef}
-        role='img'
-        aria-label='에뮬레이터 화면'
-        className='w-full max-w-xs overflow-hidden rounded-lg bg-surface-muted'
-      />
-      {/* xterm은 열 수만큼만 그리므로 폭을 내용에 맞추고, 좁은 화면에서는 가로로 넘긴다. */}
-      <div
-        ref={terminalRef}
-        className='w-fit max-w-full overflow-x-auto rounded-sm border border-border'
-      />
-      <Text size='sm' tone='muted'>
-        {status}
-      </Text>
-      {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
-      <div role='status'>
-        {notice !== '' && (
-          <Text size='sm' tone='danger'>
-            {notice}
-          </Text>
-        )}
+    <div className='flex flex-col gap-6 p-5 text-panel-ink lg:p-6'>
+      <div className={LOOK.run}>
+        <RunLine controller={controller} state={state} busy={busy} notice={notice} />
+        {/* canvas 크기는 chapter.css의 #screen이 정한다. 비어 있어도 화면으로 읽히게 표면 색을 깐다. */}
+        <div ref={screenRef} role='img' aria-label='에뮬레이터 화면' className={LOOK.screen} />
       </div>
-      <RunLine controller={controller} state={state} busy={busy} />
       <Tabs
         label='들여다보기'
         items={items}
@@ -176,6 +194,14 @@ export const EmulatorColumn = ({
           if (isInspectTab(next)) onTabChange(next);
         }}
       />
-    </Stack>
+      <div className='flex flex-col gap-2'>
+        {/* xterm은 열 수만큼만 그리므로 폭을 내용에 맞추고, 좁은 화면에서는 가로로 넘긴다. */}
+        <div
+          ref={terminalRef}
+          className='w-fit max-w-full overflow-x-auto rounded-md bg-black p-2'
+        />
+        <p className='text-sm text-panel-ink-2'>{status}</p>
+      </div>
+    </div>
   );
 };

@@ -1,18 +1,17 @@
-import { Table, Text, type TableColumn } from '@eeennsu/web';
-
 import { RAM_BASE } from '@amulator/core/memoryMap';
 
 import type { EmulatorController } from '../emulator/mountEmulator';
 import type { MachineView } from '../messages';
 import { Emphasis } from './Emphasis';
 import { BYTE_HEX_WIDTH, formatHex } from './format';
+import { DataTable, Muted, type Column } from './ui';
 import { usePeek } from './usePeek';
 
 const LINE_BYTES = 16;
 // pc 줄과 그 앞뒤 한 줄씩, 세 줄이다.
 const VIEW_BYTES = LINE_BYTES * 3;
 const INSTRUCTION_BYTES = 4;
-const COLUMNS: TableColumn[] = [{ label: '주소' }, { label: '바이트' }];
+const COLUMNS: Column[] = [{ label: '주소' }, { label: '바이트' }];
 
 type Props = { controller: EmulatorController | undefined; state: MachineView | undefined };
 
@@ -26,33 +25,41 @@ export const MemoryView = ({ controller, state }: Props) => {
   const base = viewBase(pc);
   const peek = usePeek(controller, paused, base, VIEW_BYTES);
 
-  if (paused === undefined) return <Text tone='muted'>멈추면 pc 근처 메모리가 보인다</Text>;
+  if (paused === undefined) return <Muted>멈추면 pc 근처 메모리가 보인다</Muted>;
   // 읽는 중에는 아무것도 보이지 않는다. 진짜 실패만 글로 알린다.
   if (peek.status === 'pending') return null;
-  if (peek.status === 'failed') return <Text tone='muted'>이 주소는 읽을 수 없다</Text>;
+  if (peek.status === 'failed') return <Muted>이 주소는 읽을 수 없다</Muted>;
   const { bytes } = peek;
 
   const rows = Array.from({ length: Math.ceil(bytes.length / LINE_BYTES) }, (_, line) => {
     const start = line * LINE_BYTES;
-    return {
-      cells: [
-        formatHex(base + start),
+    const hex = Array.from(bytes.subarray(start, start + LINE_BYTES), (byte) =>
+      formatHex(byte, BYTE_HEX_WIDTH),
+    );
+    // pc가 가리키는 4바이트를 강조 하나로 묶는다. 명령어는 4바이트 정렬이라 한 줄 안에 든다.
+    const at = pc - (base + start);
+    const bytesCell =
+      at >= 0 && at < LINE_BYTES ? (
         <>
-          {Array.from(bytes.subarray(start, start + LINE_BYTES), (byte, index) => {
-            const offset = base + start + index - pc;
-            const isPc = offset >= 0 && offset < INSTRUCTION_BYTES;
-            return (
-              <span key={index}>
-                <Emphasis on={isPc} hint={offset === 0 ? 'pc' : undefined}>
-                  {formatHex(byte, BYTE_HEX_WIDTH)}
-                </Emphasis>{' '}
-              </span>
-            );
-          })}
-        </>,
-      ],
-    };
+          {hex.slice(0, at).join(' ')}
+          {at > 0 && ' '}
+          <Emphasis on tone='pc' hint='pc'>
+            {hex.slice(at, at + INSTRUCTION_BYTES).join(' ')}
+          </Emphasis>{' '}
+          {hex.slice(at + INSTRUCTION_BYTES).join(' ')}
+        </>
+      ) : (
+        hex.join(' ')
+      );
+    return [
+      <span key='address' className='text-panel-ink-2'>
+        {formatHex(base + start)}
+      </span>,
+      <span key='bytes' className='whitespace-pre'>
+        {bytesCell}
+      </span>,
+    ];
   });
 
-  return <Table label='메모리' columns={COLUMNS} rows={rows} />;
+  return <DataTable label='메모리' columns={COLUMNS} rows={rows} roomy />;
 };
