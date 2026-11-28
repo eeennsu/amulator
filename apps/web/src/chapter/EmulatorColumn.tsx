@@ -1,4 +1,4 @@
-import { Badge, Button, Stack, Tabs, Text, type TabItem } from '@eeennsu/web';
+import { Box, Button, Card, Icon, Stack, Tabs, Text, type TabItem } from '@eeennsu/web';
 import { useEffect, type RefObject } from 'react';
 
 import type { DeviceAccess } from '@amulator/core/bus';
@@ -7,7 +7,7 @@ import { disassemble } from '@amulator/core/cpu/disassemble';
 import type { EmulatorController } from '../emulator/mountEmulator';
 import type { MachineView } from '../messages';
 import { DeviceLog } from './DeviceLog';
-import { formatHex } from './format';
+import { BYTE_HEX_WIDTH, formatHex } from './format';
 import { MemoryView } from './MemoryView';
 import { RegisterTable } from './RegisterTable';
 import type { InspectTab } from './types';
@@ -19,71 +19,107 @@ const TAB_LABELS: Record<InspectTab, string> = {
   memory: '메모리',
   devices: '장치 기록',
 };
+// pc 값 아래 뜻 한 줄이다. 1단계 본문의 "pc 레지스터에 다음에 할 일의 주소가 들어 있고"에서 골랐다.
+const PC_MEANING = '다음에 할 일의 주소';
 
 const isInspectTab = (value: string): value is InspectTab => Object.hasOwn(TAB_LABELS, value);
 
-type RunLineProps = {
+type RunHeadProps = {
   controller: EmulatorController | undefined;
   state: MachineView | undefined;
   busy: boolean;
 };
 
-// 멈춘 상태마다 pc의 명령어 4바이트를 읽어 역어셈블 한 줄로 보인다.
-const RunLine = ({ controller, state, busy }: RunLineProps) => {
+// 패널 머리다. 큰 pc 값 아래에 pc가 가리키는 4바이트와 그 역어셈블을 잇는다(pc → 메모리 4바이트 → 명령어).
+const RunHead = ({ controller, state, busy }: RunHeadProps) => {
   const paused = state !== undefined && state.paused ? state : undefined;
   const pc = paused?.cpu.pc ?? 0;
   const peek = usePeek(controller, paused, pc, INSTRUCTION_BYTES);
-  // 읽는 중이거나 읽지 못하면 역어셈블 줄을 비운다.
+  // 읽는 중이거나 읽지 못하면 4바이트·역어셈블 줄을 비운다.
+  const bytes =
+    peek.status === 'ready' && peek.bytes.length >= INSTRUCTION_BYTES ? peek.bytes : undefined;
   const instruction =
-    peek.status === 'ready' && peek.bytes.length >= INSTRUCTION_BYTES
-      ? disassemble(
-          new DataView(peek.bytes.buffer, peek.bytes.byteOffset, peek.bytes.byteLength).getUint32(
-            0,
-            true,
-          ),
+    bytes === undefined
+      ? ''
+      : disassemble(
+          new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true),
           pc,
-        )
-      : '';
+        );
 
   const send = (type: 'pause' | 'resume') => controller?.send({ type });
 
   return (
-    <Stack direction='row' align='center' wrap className='gap-2'>
-      <Button
-        label='멈춤'
-        size='sm'
-        variant='secondary'
-        disabled={busy}
-        onClick={() => send('pause')}
-      />
-      <Button
-        label='한 단계'
-        size='sm'
-        variant='secondary'
-        disabled={busy || paused === undefined}
-        onClick={() => controller?.send({ type: 'step', count: 1 })}
-      />
-      <Button
-        label='계속'
-        size='sm'
-        variant='secondary'
-        disabled={busy}
-        onClick={() => send('resume')}
-      />
+    <Stack className='gap-4'>
       {/* worker는 실행 중에 state를 보내지 않는다. 그때의 pc·idle은 resume 순간 값이라 보이지 않는다. */}
-      {state === undefined ? (
-        <Text size='sm' tone='muted'>
-          시작 상태를 만드는 중
-        </Text>
-      ) : paused === undefined ? (
-        <Badge variant='secondary'>실행 중</Badge>
+      {paused === undefined ? (
+        <Stack className='gap-1'>
+          <Text size='sm' tone='muted' className='font-mono'>
+            pc
+          </Text>
+          <Text size='xl' tone='muted'>
+            {state === undefined ? '시작 상태를 만드는 중' : '실행 중'}
+          </Text>
+        </Stack>
       ) : (
-        <>
-          <Text size='sm'>{`pc ${formatHex(paused.cpu.pc)}`}</Text>
-          {instruction !== '' && <Text size='sm'>{instruction}</Text>}
-          {paused.cpu.idle && <Badge variant='secondary'>쉬는 중(wfi)</Badge>}
-        </>
+        <Stack className='gap-2'>
+          <Stack className='gap-1'>
+            <Stack direction='row' align='end' className='gap-2'>
+              <Text size='lg' tone='muted' className='font-mono'>
+                pc
+              </Text>
+              <Text size='3xl' className='font-mono tabular-nums'>
+                {formatHex(paused.cpu.pc)}
+              </Text>
+            </Stack>
+            <Text size='sm' tone='muted'>
+              {PC_MEANING}
+            </Text>
+          </Stack>
+          <Stack direction='row' align='center' wrap className='min-h-8 gap-x-3 gap-y-1'>
+            {bytes !== undefined && (
+              <>
+                <Text size='md' tone='brand' className='font-mono font-semibold'>
+                  {Array.from(bytes.subarray(0, INSTRUCTION_BYTES), (byte) =>
+                    formatHex(byte, BYTE_HEX_WIDTH),
+                  ).join(' ')}
+                </Text>
+                <Icon name='arrow-right' size='sm' tone='muted' />
+                <Text size='lg' className='font-mono'>
+                  {instruction}
+                </Text>
+              </>
+            )}
+            {paused.cpu.idle && (
+              <Text size='sm' tone='warning'>
+                쉬는 중(wfi)
+              </Text>
+            )}
+          </Stack>
+        </Stack>
       )}
+      <Stack direction='row' align='center' wrap className='gap-2'>
+        <Button
+          label='멈춤'
+          size='sm'
+          variant='secondary'
+          disabled={busy}
+          onClick={() => send('pause')}
+        />
+        <Button
+          label='한 단계'
+          size='sm'
+          variant='secondary'
+          disabled={busy || paused === undefined}
+          onClick={() => controller?.send({ type: 'step', count: 1 })}
+        />
+        <Button
+          label='계속'
+          size='sm'
+          variant='secondary'
+          disabled={busy}
+          onClick={() => send('resume')}
+        />
+      </Stack>
     </Stack>
   );
 };
@@ -143,39 +179,44 @@ export const EmulatorColumn = ({
   ];
 
   return (
-    <Stack className='gap-4'>
-      {/* canvas 크기는 site.css의 #screen이 정한다. 비어 있어도 화면으로 읽히게 표면 색을 깐다. */}
-      <div
-        ref={screenRef}
-        role='img'
-        aria-label='에뮬레이터 화면'
-        className='w-full max-w-xs overflow-hidden rounded-lg bg-surface-muted'
-      />
-      {/* xterm은 열 수만큼만 그리므로 폭을 내용에 맞추고, 좁은 화면에서는 가로로 넘긴다. */}
-      <div
-        ref={terminalRef}
-        className='w-fit max-w-full overflow-x-auto rounded-sm border border-border'
-      />
-      <Text size='sm' tone='muted'>
-        {status}
-      </Text>
-      {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
-      <div role='status'>
-        {notice !== '' && (
-          <Text size='sm' tone='danger'>
-            {notice}
-          </Text>
-        )}
-      </div>
-      <RunLine controller={controller} state={state} busy={busy} />
-      <Tabs
-        label='들여다보기'
-        items={items}
-        value={tab}
-        onValueChange={(next) => {
-          if (isInspectTab(next)) onTabChange(next);
-        }}
-      />
-    </Stack>
+    <Card className='p-4'>
+      <Stack className='gap-4'>
+        <RunHead controller={controller} state={state} busy={busy} />
+        {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
+        <div role='status'>
+          {notice !== '' && (
+            <Text size='sm' tone='danger'>
+              {notice}
+            </Text>
+          )}
+        </div>
+        <Tabs
+          label='들여다보기'
+          items={items}
+          value={tab}
+          onValueChange={(next) => {
+            if (isInspectTab(next)) onTabChange(next);
+          }}
+        />
+        <Box className='border-t border-border pt-4'>
+          <Stack className='gap-2'>
+            {/* 화면 칸은 폭만 정하고 높이는 옆 터미널을 따른다. canvas는 site.css의 #screen이 칸을 채운다. */}
+            <Stack direction='row' align='stretch' className='gap-3'>
+              <div
+                ref={screenRef}
+                role='img'
+                aria-label='에뮬레이터 화면'
+                className='relative w-32 shrink-0 overflow-hidden rounded-md bg-surface-muted'
+              />
+              {/* xterm은 열 수만큼만 그리므로 좁은 칸에서는 가로로 넘긴다. */}
+              <div ref={terminalRef} className='min-w-0 flex-1 overflow-x-auto rounded-md' />
+            </Stack>
+            <Text size='sm' tone='muted'>
+              {status}
+            </Text>
+          </Stack>
+        </Box>
+      </Stack>
+    </Card>
   );
 };

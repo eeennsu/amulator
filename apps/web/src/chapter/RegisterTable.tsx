@@ -26,10 +26,12 @@ export const RegisterTable = ({ cpu, changed }: Props) => {
     register === undefined
       ? ['', '']
       : [
-          register.name,
-          <Emphasis key={register.key} on={changed.has(register.key)} hint='바뀜'>
-            {formatHex(register.value)}
-          </Emphasis>,
+          <span className='font-mono'>{register.name}</span>,
+          <span className='font-mono'>
+            <Emphasis on={changed.has(register.key)} hint='바뀜'>
+              {formatHex(register.value)}
+            </Emphasis>
+          </span>,
         ];
   const pair = (left: Register | undefined, right: Register | undefined): TableRow => ({
     cells: [...cells(left), ...cells(right)],

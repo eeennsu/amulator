@@ -26,20 +26,23 @@ export const hintText = (action: TryAction): string => {
   }
 };
 
+// 결과 한 줄의 조각이다. 화면은 "방금: <label> — <name> <value> · 바뀐 값: <changed>"로 잇고 값만 고정폭으로 굵게 보인다.
+export type TryResult = { label: string; name: string; value: string; changed: readonly string[] };
+
 // 방금 누른 동작의 결과다. 레지스터를 고친 동작은 pc가 안 움직이므로 그 레지스터의 새 값만 보인다.
 // 그 밖의 동작은 pc의 앞뒤와 바뀐 값 이름을 보이되, 앞 상태가 멈춘 상태가 아니면 비교할 기준이 없어 뒤 pc만 보인다.
-export const resultText = (action: TryAction, before: View | undefined, after: View): string => {
+export const tryResult = (action: TryAction, before: View | undefined, after: View): TryResult => {
+  const { label } = action;
   if (action.kind === 'setRegister') {
     const value = action.target === 'pc' ? after.cpu.pc : (after.cpu.x[action.target] ?? 0);
-    return `✓ 방금: ${action.label} — ${registerName(action.target)} ${formatHex(value)}`;
+    return { label, name: registerName(action.target), value: formatHex(value), changed: [] };
   }
   if (before === undefined || !before.paused) {
-    return `✓ 방금: ${action.label} — pc ${formatHex(after.cpu.pc)}`;
+    return { label, name: 'pc', value: formatHex(after.cpu.pc), changed: [] };
   }
-  const pc = `pc ${formatHex(before.cpu.pc)} → ${formatHex(after.cpu.pc)}`;
-  const names = [...changedFields(before.cpu, after.cpu)]
+  const changed = [...changedFields(before.cpu, after.cpu)]
     .filter((key) => key !== 'pc')
     .map(fieldName);
-  const changed = names.length === 0 ? '' : ` · 바뀐 값: ${names.join(', ')}`;
-  return `✓ 방금: ${action.label} — ${pc}${changed}`;
+  const value = `${formatHex(before.cpu.pc)} → ${formatHex(after.cpu.pc)}`;
+  return { label, name: 'pc', value, changed };
 };

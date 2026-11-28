@@ -1,4 +1,4 @@
-import { Table, Text, type TableColumn } from '@eeennsu/web';
+import { Stack, Table, Text, type TableColumn } from '@eeennsu/web';
 
 import { RAM_BASE } from '@amulator/core/memoryMap';
 
@@ -36,8 +36,8 @@ export const MemoryView = ({ controller, state }: Props) => {
     const start = line * LINE_BYTES;
     return {
       cells: [
-        formatHex(base + start),
-        <>
+        <span className='font-mono'>{formatHex(base + start)}</span>,
+        <span className='font-mono'>
           {Array.from(bytes.subarray(start, start + LINE_BYTES), (byte, index) => {
             const offset = base + start + index - pc;
             const isPc = offset >= 0 && offset < INSTRUCTION_BYTES;
@@ -49,10 +49,18 @@ export const MemoryView = ({ controller, state }: Props) => {
               </span>
             );
           })}
-        </>,
+        </span>,
       ],
     };
   });
 
-  return <Table label='메모리' columns={COLUMNS} rows={rows} />;
+  return (
+    <Stack className='gap-2'>
+      <Table label='메모리' columns={COLUMNS} rows={rows} />
+      {/* 강조의 범례다. 1단계 본문 문장을 그대로 골랐다. */}
+      <Text size='sm' tone='muted'>
+        굵게 강조된 4바이트가 pc가 가리키는 명령어다
+      </Text>
+    </Stack>
+  );
 };

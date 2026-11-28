@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hintText, resultText } from '../src/chapter/tryText';
+import { hintText, tryResult } from '../src/chapter/tryText';
 
 const A2 = 12;
 const REGISTER_COUNT = 32;
@@ -38,19 +38,25 @@ describe('hintText', () => {
   });
 });
 
-describe('resultText', () => {
+describe('tryResult', () => {
   it('pc가 바뀐 앞뒤를 보인다', () => {
     const action = { label: '명령어 1개 실행', kind: 'step', count: 1 } as const;
-    expect(resultText(action, view(0x8000_0000), view(0x8000_0004))).toBe(
-      '✓ 방금: 명령어 1개 실행 — pc 80000000 → 80000004',
-    );
+    expect(tryResult(action, view(0x8000_0000), view(0x8000_0004))).toEqual({
+      label: '명령어 1개 실행',
+      name: 'pc',
+      value: '80000000 → 80000004',
+      changed: [],
+    });
   });
 
   it('pc 밖에 바뀐 레지스터와 CSR은 보이는 이름으로 덧붙인다', () => {
     const action = { label: '명령어 3개 실행', kind: 'step', count: 3 } as const;
-    expect(resultText(action, view(0x8000_0000), view(0x8000_000c, 7, true, 0x8000_0040))).toBe(
-      '✓ 방금: 명령어 3개 실행 — pc 80000000 → 8000000c · 바뀐 값: a2, mepc',
-    );
+    expect(tryResult(action, view(0x8000_0000), view(0x8000_000c, 7, true, 0x8000_0040))).toEqual({
+      label: '명령어 3개 실행',
+      name: 'pc',
+      value: '80000000 → 8000000c',
+      changed: ['a2', 'mepc'],
+    });
   });
 
   it('레지스터를 바꾸면 pc 없이 새 값만 보인다', () => {
@@ -60,9 +66,12 @@ describe('resultText', () => {
       target: A2,
       value: 12_345,
     } as const;
-    expect(resultText(action, view(0x8000_0154), view(0x8000_0154, 12_345))).toBe(
-      '✓ 방금: a2를 12345로 고치기 — a2 00003039',
-    );
+    expect(tryResult(action, view(0x8000_0154), view(0x8000_0154, 12_345))).toEqual({
+      label: 'a2를 12345로 고치기',
+      name: 'a2',
+      value: '00003039',
+      changed: [],
+    });
   });
 
   it('pc를 바꾸면 pc의 새 값이 보인다', () => {
@@ -73,17 +82,23 @@ describe('resultText', () => {
       value: 0x8000_0100,
     } as const;
     expect(hintText(action)).toBe('누르면 레지스터 pc 값을 2147483904로 바꾼다');
-    expect(resultText(action, view(0x8000_0000), view(0x8000_0100))).toBe(
-      '✓ 방금: pc 고치기 — pc 80000100',
-    );
+    expect(tryResult(action, view(0x8000_0000), view(0x8000_0100))).toEqual({
+      label: 'pc 고치기',
+      name: 'pc',
+      value: '80000100',
+      changed: [],
+    });
   });
 
   it('표 밖 번호는 x{번호} 이름으로 보인다', () => {
     const action = { label: 'x40 고치기', kind: 'setRegister', target: 40, value: 1 } as const;
     expect(hintText(action)).toBe('누르면 레지스터 x40 값을 1로 바꾼다');
-    expect(resultText(action, view(0x8000_0000), view(0x8000_0000))).toBe(
-      '✓ 방금: x40 고치기 — x40 00000000',
-    );
+    expect(tryResult(action, view(0x8000_0000), view(0x8000_0000))).toEqual({
+      label: 'x40 고치기',
+      name: 'x40',
+      value: '00000000',
+      changed: [],
+    });
   });
 
   it('앞 상태가 멈춘 상태가 아니면 뒤 pc만 보인다', () => {
@@ -93,11 +108,8 @@ describe('resultText', () => {
       address: 0x8000_004c,
       expect: 'addi',
     } as const;
-    expect(resultText(action, view(0x8000_0200, 0, false), view(0x8000_004c))).toBe(
-      '✓ 방금: trap_entry까지 실행 — pc 8000004c',
-    );
-    expect(resultText(action, undefined, view(0x8000_004c))).toBe(
-      '✓ 방금: trap_entry까지 실행 — pc 8000004c',
-    );
+    const expected = { label: 'trap_entry까지 실행', name: 'pc', value: '8000004c', changed: [] };
+    expect(tryResult(action, view(0x8000_0200, 0, false), view(0x8000_004c))).toEqual(expected);
+    expect(tryResult(action, undefined, view(0x8000_004c))).toEqual(expected);
   });
 });

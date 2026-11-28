@@ -5,12 +5,72 @@
 @import '@fontsource/jetbrains-mono/600.css';
 @import '@fontsource/jetbrains-mono/700.css';
 
+/* 앱 색(탄 주황)과 표면(흰 바탕을 테두리로 가름), 모서리를 DS 계약 변수로 다시 정한다.
+   색은 라이트 :root와 다크 둘(.dark, OS 다크)을 모두 덮어야 네 조합이 다 바뀐다. */
+:root {
+  color-scheme: light;
+  --bg-brand: oklch(50% 0.14 45);
+  --bg-brand-hover: oklch(45% 0.13 45);
+  --fg-on-brand: oklch(100% 0 0);
+  --fg-brand: oklch(48% 0.14 45);
+  --bg-brand-subtle: oklch(96.5% 0.025 60);
+  --bg-canvas: oklch(99.3% 0.003 80);
+  --bg-surface: oklch(100% 0 0);
+  --bg-surface-muted: oklch(96.3% 0.007 80);
+  --bg-surface-hover: oklch(92.5% 0.01 80);
+  --border-default: oklch(91.5% 0.008 80);
+  --border-surface: oklch(91.5% 0.008 80);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-brand: oklch(72% 0.14 55);
+  --bg-brand-hover: oklch(77% 0.13 55);
+  --fg-on-brand: oklch(18% 0.03 55);
+  --fg-brand: oklch(79% 0.12 60);
+  --bg-brand-subtle: oklch(28% 0.05 55);
+  --bg-canvas: oklch(15% 0.005 70);
+  --bg-surface: oklch(18% 0.006 70);
+  --bg-surface-muted: oklch(23% 0.008 70);
+  --bg-surface-hover: oklch(28% 0.01 70);
+  --border-default: oklch(27% 0.008 70);
+  --border-surface: oklch(27% 0.008 70);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --bg-brand: oklch(72% 0.14 55);
+    --bg-brand-hover: oklch(77% 0.13 55);
+    --fg-on-brand: oklch(18% 0.03 55);
+    --fg-brand: oklch(79% 0.12 60);
+    --bg-brand-subtle: oklch(28% 0.05 55);
+    --bg-canvas: oklch(15% 0.005 70);
+    --bg-surface: oklch(18% 0.006 70);
+    --bg-surface-muted: oklch(23% 0.008 70);
+    --bg-surface-hover: oklch(28% 0.01 70);
+    --border-default: oklch(27% 0.008 70);
+    --border-surface: oklch(27% 0.008 70);
+  }
+}
+
 /* DS 토큰은 OS 다크 설정을 따라 바뀌는데 body 배경은 브라우저 기본(흰색)이라 글자가 안 보인다. 목차와 챕터 진입점만 이 파일을 쓴다. */
 body {
   @apply bg-canvas text-fg;
 }
 
-/* 챕터 화면 칸의 canvas는 320x480 속성 비율을 지키며 칸 너비까지 줄어든다. 끌 때 페이지가 스크롤되지 않게 한다. */
+/* 표·터미널·단계 탭이 좁은 폭에서 넘길 때 브라우저 기본(다크에서 흰) 스크롤바 대신 표면 색의 얇은 막대를 쓴다. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-surface-hover) transparent;
+}
+
+/* 챕터 화면 칸의 canvas는 칸(폭 고정, 높이는 옆 터미널)을 320x480 비율로 덮는다. 끌 때 페이지가 스크롤되지 않게 한다.
+   shortcut: cover가 가장자리 몇 px를 자르면 포인터 좌표가 그만큼 어긋난다, 화면을 끄는 챕터가 생기면 칸을 비율에 맞춘다. */
 #screen {
-  @apply block h-auto w-full touch-none;
+  @apply absolute inset-0 block size-full touch-none object-cover;
 }

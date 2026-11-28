@@ -9,7 +9,7 @@ import { changedFields } from './changes';
 import { EmulatorColumn } from './EmulatorColumn';
 import { createStepRunner } from './runner';
 import { StepList } from './StepList';
-import { resultText } from './tryText';
+import { tryResult, type TryResult } from './tryText';
 import type { ChapterContent, ChapterStep, InspectTab, TryAction } from './types';
 
 // 비교 상자 끝의 출처 목록은 본문보다 한 단계 작고 흐리게 둔다.
@@ -31,7 +31,7 @@ type Settled = {
   current: number;
   restart: number;
   done: number;
-  last?: string;
+  last?: TryResult;
 };
 type Notice = { runner: StepRunner; current: number; restart: number; text: string };
 type Tracked = {
@@ -160,7 +160,7 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
           if (!alive()) return;
           setSettled((previous) =>
             previous !== undefined && previous.runner === runner && previous.current === current
-              ? { ...previous, done: previous.done + 1, last: resultText(action, before, after) }
+              ? { ...previous, done: previous.done + 1, last: tryResult(action, before, after) }
               : previous,
           );
         },
@@ -189,9 +189,25 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
       : '';
 
   // 한국어는 어절 단위로 줄을 바꾸고, 그래도 넘치는 긴 코드 조각만 글자 단위로 끊는다.
+  // 넓은 화면은 왼쪽 7칸이 글, 오른쪽 5칸이 에뮬레이터 패널이다. 좁은 화면은 단계 글, 패널, 비교 상자 순이라
+  // 해 보기를 누른 결과가 글 바로 아래에 보인다.
+  // 패널은 화면 위에 붙어 따라오고, 레지스터 표처럼 화면보다 길어지면 패널 안에서 넘긴다.
   return (
-    <Box className='grid gap-6 break-keep wrap-break-word lg:grid-cols-5'>
-      <Box className='min-w-0 lg:col-span-3'>
+    <Box className='grid gap-x-8 gap-y-12 break-keep wrap-break-word lg:grid-cols-12'>
+      <Box className='min-w-0 lg:col-span-7'>
+        <StepList
+          steps={steps}
+          current={current}
+          reached={reached}
+          done={ready ? settled.done : 0}
+          last={ready ? settled.last : undefined}
+          busy={busy}
+          onSelect={select}
+          onRestart={restartStep}
+          onTry={perform}
+        />
+      </Box>
+      <Box className='min-w-0 lg:sticky lg:top-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:-my-6 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:py-6'>
         <EmulatorColumn
           screenRef={screenRef}
           terminalRef={terminalRef}
@@ -206,33 +222,20 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
           notice={visibleNotice}
         />
       </Box>
-      <Box className='min-w-0 lg:col-span-2'>
-        <Stack className='gap-6'>
-          <StepList
-            steps={steps}
-            current={current}
-            reached={reached}
-            done={ready ? settled.done : 0}
-            last={ready ? settled.last : undefined}
-            busy={busy}
-            onSelect={select}
-            onRestart={restartStep}
-            onTry={perform}
-          />
-          <Card>
-            <Stack className='gap-4'>
-              <Text heading='2' size='xl'>
-                진짜 안드로이드 에뮬레이터는
-              </Text>
-              {/* 단계 카드의 "더 읽기"와 이름이 겹치지 않게 한다. */}
-              <Collapsible label='어떻게 다른지 읽기'>
-                <Prose>
-                  <Android components={ANDROID_COMPONENTS} />
-                </Prose>
-              </Collapsible>
-            </Stack>
-          </Card>
-        </Stack>
+      <Box className='min-w-0 lg:col-span-7'>
+        <Card>
+          <Stack className='gap-4'>
+            <Text heading='2' size='xl'>
+              진짜 안드로이드 에뮬레이터는
+            </Text>
+            {/* 단계의 "더 읽기"와 이름이 겹치지 않게 한다. */}
+            <Collapsible label='어떻게 다른지 읽기'>
+              <Prose>
+                <Android components={ANDROID_COMPONENTS} />
+              </Prose>
+            </Collapsible>
+          </Stack>
+        </Card>
       </Box>
     </Box>
   );

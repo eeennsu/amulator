@@ -23,9 +23,9 @@ export const DeviceLog = ({ accesses }: Props) => {
     cells: [
       device,
       KIND_LABELS[kind],
-      formatHex(address),
+      <span className='font-mono'>{formatHex(address)}</span>,
       `${width}바이트`,
-      formatHex(value, width * BYTE_HEX_WIDTH),
+      <span className='font-mono'>{formatHex(value, width * BYTE_HEX_WIDTH)}</span>,
     ],
   }));
 

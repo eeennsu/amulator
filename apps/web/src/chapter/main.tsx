@@ -1,4 +1,4 @@
-import { Link, Stack, Text } from '@eeennsu/web';
+import { Icon, Link, Stack, Text } from '@eeennsu/web';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -44,12 +44,17 @@ const ChapterRoute = () => {
   const n = new URLSearchParams(window.location.search).get('n');
   const chapter = CHAPTERS.find((entry) => String(entry.number) === n);
 
+  // 장 이름은 목차 다음의 빵부스러기 길로 낮춘다. 가장 큰 글자는 지금 단계 제목이다.
+  // 폭은 7xl보다 넓게 둔다. 1440 화면에서 오른쪽 패널에 메모리 16바이트 한 줄이 넘치지 않고 들어간다.
   return (
-    <Stack className='mx-auto max-w-7xl gap-6 p-4 lg:p-8'>
-      <Link label='← 목차' href='./' className='self-start' />
-      <Text heading='1' size='2xl'>
-        {chapter === undefined ? '없는 챕터다' : `${chapter.number}장 ${chapter.title}`}
-      </Text>
+    <Stack className='mx-auto w-full max-w-screen-2xl gap-6 p-4 lg:px-8 lg:py-6'>
+      <Stack direction='row' align='center' className='gap-2'>
+        <Link label='목차' href='./' size='sm' />
+        <Icon name='chevron-right' size='sm' tone='muted' />
+        <Text heading='1' size='sm' tone='muted' className='font-semibold'>
+          {chapter === undefined ? '없는 챕터다' : `${chapter.number}장 ${chapter.title}`}
+        </Text>
+      </Stack>
       {chapter !== undefined &&
         (chapter.load === undefined ? <Text>준비 중</Text> : <LoadedChapter load={chapter.load} />)}
     </Stack>
