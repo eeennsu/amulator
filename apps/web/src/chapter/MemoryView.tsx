@@ -35,9 +35,10 @@ export const MemoryView = ({ controller, state }: Props) => {
   const rows = Array.from({ length: Math.ceil(bytes.length / LINE_BYTES) }, (_, line) => {
     const start = line * LINE_BYTES;
     return {
+      // 주소와 바이트는 고정폭으로 찍어 줄마다 열이 맞게 한다.
       cells: [
-        formatHex(base + start),
-        <>
+        <span className='font-mono'>{formatHex(base + start)}</span>,
+        <span className='font-mono'>
           {Array.from(bytes.subarray(start, start + LINE_BYTES), (byte, index) => {
             const offset = base + start + index - pc;
             const isPc = offset >= 0 && offset < INSTRUCTION_BYTES;
@@ -49,7 +50,7 @@ export const MemoryView = ({ controller, state }: Props) => {
               </span>
             );
           })}
-        </>,
+        </span>,
       ],
     };
   });

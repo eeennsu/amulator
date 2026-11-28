@@ -21,15 +21,19 @@ type Register = { key: string; name: string; value: number };
 type Props = { cpu: CpuView; changed: ReadonlySet<string> };
 
 export const RegisterTable = ({ cpu, changed }: Props) => {
-  // 짝이 없는 마지막 칸은 비운다.
+  // 짝이 없는 마지막 칸은 비운다. 이름과 값은 기계 값이라 고정폭으로 찍는다.
   const cells = (register: Register | undefined): ReactNode[] =>
     register === undefined
       ? ['', '']
       : [
-          register.name,
-          <Emphasis key={register.key} on={changed.has(register.key)} hint='바뀜'>
-            {formatHex(register.value)}
-          </Emphasis>,
+          <span key={`${register.key}-name`} className='font-mono'>
+            {register.name}
+          </span>,
+          <span key={register.key} className='font-mono'>
+            <Emphasis on={changed.has(register.key)} hint='바뀜'>
+              {formatHex(register.value)}
+            </Emphasis>
+          </span>,
         ];
   const pair = (left: Register | undefined, right: Register | undefined): TableRow => ({
     cells: [...cells(left), ...cells(right)],

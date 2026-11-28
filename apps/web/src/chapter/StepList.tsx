@@ -22,6 +22,8 @@ const END_TEXT = '이 장의 단계를 모두 마쳤다.';
 
 // 해 보기·확인 질문은 위 글과 구분선으로 나눈다. 카드 안에 상자를 겹치지 않는다.
 const SECTION_CLASS = 'mt-8 border-t border-border pt-6';
+// 좁은 폭에서는 Stepper 레일과 페이지 여백이 겹치므로 카드 안쪽 여백을 한 단계 줄인다.
+export const CARD_CLASS = 'p-4 sm:p-6';
 
 // [해 보기]가 읽는, 펼친 단계의 동작 목록이다. MDX의 Try는 props 없이 이 context에서 다음 동작을 찾는다.
 type TryState = {
@@ -43,10 +45,11 @@ const Try = () => {
     <Box className={SECTION_CLASS}>
       <Stack className='gap-3'>
         <Stack direction='row' align='center' justify='between' className='gap-2'>
-          <Text heading='2' size='lg'>
+          {/* 단계 안 소제목은 단계 제목(Stepper, 16px 600)보다 크지 않게 같은 크기·굵기로 둔다. */}
+          <Text heading='2' size='md' className='font-semibold'>
             해 보기
           </Text>
-          <Badge>{`${state.done}/${state.actions.length} 해 봄`}</Badge>
+          <Badge className='tabular-nums'>{`${state.done}/${state.actions.length} 해 봄`}</Badge>
         </Stack>
         <Text size='sm' tone='muted'>
           {action === undefined ? ALL_DONE_TEXT : hintText(action)}
@@ -90,7 +93,7 @@ const Quiz = ({ question, children }: { question: string; children?: ReactNode }
 const Checks = ({ children }: { children?: ReactNode }) => (
   <Box className={SECTION_CLASS}>
     <Stack className='gap-2'>
-      <Text heading='2' size='lg'>
+      <Text heading='2' size='md' className='font-semibold'>
         확인 질문
       </Text>
       <div>{children}</div>
@@ -130,7 +133,7 @@ const CurrentStep = ({
   const nextStep = steps[current + 1];
   const allDone = done >= step.actions.length;
   return (
-    <Card>
+    <Card className={CARD_CLASS}>
       <Stack className='gap-4'>
         <Prose>
           <TryContext value={{ actions: step.actions, done, last, busy, onTry }}>
@@ -140,7 +143,7 @@ const CurrentStep = ({
         <Stack direction='row' align='center' wrap className='gap-2'>
           {nextStep !== undefined && (
             <Button
-              label={`다음: ${nextStep.title} →`}
+              label={`다음: ${nextStep.title}`}
               variant={allDone ? 'primary' : 'secondary'}
               disabled={busy}
               onClick={() => onSelect(current + 1)}
@@ -149,10 +152,10 @@ const CurrentStep = ({
           {nextStep === undefined && allDone && (
             <>
               <Text tone='muted'>{END_TEXT}</Text>
-              <Link label='← 목차' href='./' />
+              <Link label='목차' href='./' />
             </>
           )}
-          <Button label='↺ 처음 상태로' variant='ghost' disabled={busy} onClick={onRestart} />
+          <Button label='처음 상태로' variant='ghost' disabled={busy} onClick={onRestart} />
         </Stack>
       </Stack>
     </Card>

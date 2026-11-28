@@ -8,7 +8,7 @@ import type { MachineView } from '../messages';
 import { changedFields } from './changes';
 import { EmulatorColumn } from './EmulatorColumn';
 import { createStepRunner } from './runner';
-import { StepList } from './StepList';
+import { CARD_CLASS, StepList } from './StepList';
 import { resultText } from './tryText';
 import type { ChapterContent, ChapterStep, InspectTab, TryAction } from './types';
 
@@ -219,9 +219,10 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
             onRestart={restartStep}
             onTry={perform}
           />
-          <Card>
+          <Card className={CARD_CLASS}>
             <Stack className='gap-4'>
-              <Text heading='2' size='xl'>
+              {/* 곁가지 비교라 지금 단계보다 시선을 먼저 끌지 않게 한 단계 낮춘다. */}
+              <Text heading='2' size='lg'>
                 진짜 안드로이드 에뮬레이터는
               </Text>
               {/* 단계 카드의 "더 읽기"와 이름이 겹치지 않게 한다. */}

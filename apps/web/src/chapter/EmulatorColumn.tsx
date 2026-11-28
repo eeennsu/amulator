@@ -79,8 +79,13 @@ const RunLine = ({ controller, state, busy }: RunLineProps) => {
         <Badge variant='secondary'>실행 중</Badge>
       ) : (
         <>
-          <Text size='sm'>{`pc ${formatHex(paused.cpu.pc)}`}</Text>
-          {instruction !== '' && <Text size='sm'>{instruction}</Text>}
+          {/* 기계 값은 고정폭으로 찍는다. 본문 글꼴은 `0x`를 `0×`로 그린다. */}
+          <Text size='sm' className='font-mono'>{`pc ${formatHex(paused.cpu.pc)}`}</Text>
+          {instruction !== '' && (
+            <Text size='sm' className='font-mono'>
+              {instruction}
+            </Text>
+          )}
           {paused.cpu.idle && <Badge variant='secondary'>쉬는 중(wfi)</Badge>}
         </>
       )}
@@ -144,29 +149,34 @@ export const EmulatorColumn = ({
 
   return (
     <Stack className='gap-4'>
-      {/* canvas 크기는 site.css의 #screen이 정한다. 비어 있어도 화면으로 읽히게 표면 색을 깐다. */}
-      <div
-        ref={screenRef}
-        role='img'
-        aria-label='에뮬레이터 화면'
-        className='w-full max-w-xs overflow-hidden rounded-lg bg-surface-muted'
-      />
-      {/* xterm은 열 수만큼만 그리므로 폭을 내용에 맞추고, 좁은 화면에서는 가로로 넘긴다. */}
-      <div
-        ref={terminalRef}
-        className='w-fit max-w-full overflow-x-auto rounded-sm border border-border'
-      />
-      <Text size='sm' tone='muted'>
-        {status}
-      </Text>
-      {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
-      <div role='status'>
-        {notice !== '' && (
-          <Text size='sm' tone='danger'>
-            {notice}
+      {/* 화면과 터미널을 한 줄에 놓아 실행 줄·탭이 첫 화면에 들어오게 한다. 좁으면 터미널이 아래로 접힌다. */}
+      <Stack direction='row' align='start' wrap className='gap-4'>
+        {/* canvas 크기는 site.css의 #screen이 정한다. 비어 있어도 화면으로 읽히게 표면 색을 깐다. */}
+        <div
+          ref={screenRef}
+          role='img'
+          aria-label='에뮬레이터 화면'
+          className='w-48 shrink-0 overflow-hidden rounded-lg bg-surface-muted'
+        />
+        <Stack className='min-w-0 gap-2'>
+          {/* xterm은 열 수만큼만 그리므로 폭을 내용에 맞추고, 좁은 화면에서는 가로로 넘긴다. */}
+          <div
+            ref={terminalRef}
+            className='w-fit max-w-full overflow-x-auto rounded-sm border border-border'
+          />
+          <Text size='sm' tone='muted' className='tabular-nums'>
+            {status}
           </Text>
-        )}
-      </div>
+          {/* status에는 1초마다 바뀌는 MIPS가 들어 있어 낭독 영역에 넣지 않는다. 실행기 오류만 알린다. */}
+          <div role='status'>
+            {notice !== '' && (
+              <Text size='sm' tone='danger'>
+                {notice}
+              </Text>
+            )}
+          </div>
+        </Stack>
+      </Stack>
       <RunLine controller={controller} state={state} busy={busy} />
       <Tabs
         label='들여다보기'
