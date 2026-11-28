@@ -205,15 +205,27 @@ export const EmulatorColumn = ({
           <Stack className='gap-2'>
             {/* 2장은 화면(framebuffer)을 쓰지 않아 화면 칸을 터미널 옆 작은 칸(64x96, 320x480과 같은 비율)으로 낮춘다.
                 둘 다 늘 마운트해 둔다. 터미널은 4단계에서 uptime 숫자가 바뀌는 것을 보여 준다. */}
+            {/* 비어 있는 동안에도 무엇인지 알 수 있게 칸마다 이름표를 단다. 화면 칸 이름은 aria-label과 같은 낱말이라 낭독에서는 숨긴다. */}
             <Stack direction='row' align='start' className='gap-3'>
-              {/* xterm은 열 수만큼만 그리므로 좁은 칸에서는 가로로 넘긴다. */}
-              <div ref={terminalRef} className='min-w-0 flex-1 overflow-x-auto rounded-md' />
-              <div
-                ref={screenRef}
-                role='img'
-                aria-label='에뮬레이터 화면'
-                className='relative h-24 w-16 shrink-0 overflow-hidden rounded-md bg-surface-muted'
-              />
+              <Stack className='min-w-0 flex-1 gap-1'>
+                <Text size='sm' tone='muted'>
+                  터미널
+                </Text>
+                {/* xterm은 열 수만큼만 그리므로 좁은 칸에서는 가로로 넘긴다. */}
+                <div ref={terminalRef} className='overflow-x-auto rounded-md' />
+              </Stack>
+              <Stack className='shrink-0 gap-1'>
+                <span aria-hidden='true' className='text-sm text-fg-muted'>
+                  화면
+                </span>
+                {/* 칸 바탕은 canvas가 첫 프레임을 그리기 전까지만 보인다. 그 뒤 색은 게스트가 그린 프레임이다. */}
+                <div
+                  ref={screenRef}
+                  role='img'
+                  aria-label='에뮬레이터 화면'
+                  className='relative h-24 w-16 overflow-hidden rounded-md bg-surface-muted'
+                />
+              </Stack>
             </Stack>
             <Text size='sm' tone='muted'>
               {status}

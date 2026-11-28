@@ -57,11 +57,17 @@ export const RegisterTable = ({ cpu, changed }: Props) => {
     ...x.slice(0, half).map((left, index) => pair(left, x[half + index])),
   ];
   // 폰 폭에서는 4열이 잘리므로 한 줄에 레지스터 하나씩 같은 순서(pc·CSR, x0~x31)로 놓는다.
+  // 39줄이라 표 높이를 384px로 묶고 표 안에서 넘긴다(Table 루트가 스크롤 영역이다).
   const narrowRows = [...control, ...x].map((register) => ({ cells: cells(register) }));
 
   return (
     <>
-      <Table label='레지스터' columns={NARROW_COLUMNS} rows={narrowRows} className='sm:hidden' />
+      <Table
+        label='레지스터'
+        columns={NARROW_COLUMNS}
+        rows={narrowRows}
+        className='max-h-96 sm:hidden'
+      />
       <Table label='레지스터' columns={COLUMNS} rows={rows} className='max-sm:hidden' />
     </>
   );
