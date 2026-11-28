@@ -200,16 +200,17 @@ export const EmulatorColumn = ({
         />
         <Box className='border-t border-border pt-4'>
           <Stack className='gap-2'>
-            {/* 화면 칸은 폭만 정하고 높이는 옆 터미널을 따른다. canvas는 site.css의 #screen이 칸을 채운다. */}
-            <Stack direction='row' align='stretch' className='gap-3'>
+            {/* 2장은 화면(framebuffer)을 쓰지 않아 화면 칸을 터미널 옆 작은 칸(64x96, 320x480과 같은 비율)으로 낮춘다.
+                둘 다 늘 마운트해 둔다. 터미널은 4단계에서 uptime 숫자가 바뀌는 것을 보여 준다. */}
+            <Stack direction='row' align='start' className='gap-3'>
+              {/* xterm은 열 수만큼만 그리므로 좁은 칸에서는 가로로 넘긴다. */}
+              <div ref={terminalRef} className='min-w-0 flex-1 overflow-x-auto rounded-md' />
               <div
                 ref={screenRef}
                 role='img'
                 aria-label='에뮬레이터 화면'
-                className='relative w-32 shrink-0 overflow-hidden rounded-md bg-surface-muted'
+                className='relative h-24 w-16 shrink-0 overflow-hidden rounded-md bg-surface-muted'
               />
-              {/* xterm은 열 수만큼만 그리므로 좁은 칸에서는 가로로 넘긴다. */}
-              <div ref={terminalRef} className='min-w-0 flex-1 overflow-x-auto rounded-md' />
             </Stack>
             <Text size='sm' tone='muted'>
               {status}

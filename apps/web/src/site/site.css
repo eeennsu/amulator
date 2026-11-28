@@ -69,8 +69,7 @@ body {
   scrollbar-color: var(--bg-surface-hover) transparent;
 }
 
-/* 챕터 화면 칸의 canvas는 칸(폭 고정, 높이는 옆 터미널)을 320x480 비율로 덮는다. 끌 때 페이지가 스크롤되지 않게 한다.
-   shortcut: cover가 가장자리 몇 px를 자르면 포인터 좌표가 그만큼 어긋난다, 화면을 끄는 챕터가 생기면 칸을 비율에 맞춘다. */
+/* 챕터 화면 칸(320x480과 같은 비율)을 canvas가 채운다. 끌 때 페이지가 스크롤되지 않게 한다. */
 #screen {
-  @apply absolute inset-0 block size-full touch-none object-cover;
+  @apply absolute inset-0 block size-full touch-none;
 }

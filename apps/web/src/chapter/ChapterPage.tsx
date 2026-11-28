@@ -8,7 +8,7 @@ import type { MachineView } from '../messages';
 import { changedFields } from './changes';
 import { EmulatorColumn } from './EmulatorColumn';
 import { createStepRunner } from './runner';
-import { StepList } from './StepList';
+import { StepList, StepNav } from './StepList';
 import { tryResult, type TryResult } from './tryText';
 import type { ChapterContent, ChapterStep, InspectTab, TryAction } from './types';
 
@@ -84,6 +84,7 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
   const [performing, setPerforming] = useState<StepRunner>();
   const [notice, setNotice] = useState<Notice>();
   const liveRunner = useRef<StepRunner | undefined>(undefined);
+  const [checksSlot, setChecksSlot] = useState<HTMLDivElement | null>(null);
 
   const step = stepAt(steps, current);
   const { screenRef, terminalRef, status, elf, state, accesses, controller } = useEmulator({
@@ -189,12 +190,12 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
       : '';
 
   // 한국어는 어절 단위로 줄을 바꾸고, 그래도 넘치는 긴 코드 조각만 글자 단위로 끊는다.
-  // 넓은 화면은 왼쪽 7칸이 글, 오른쪽 5칸이 에뮬레이터 패널이다. 좁은 화면은 단계 글, 패널, 비교 상자 순이라
-  // 해 보기를 누른 결과가 글 바로 아래에 보인다.
+  // 넓은 화면은 왼쪽 6칸이 글, 오른쪽 6칸이 에뮬레이터 패널이다. 좁은 화면은 [본문+해 보기] → 패널 →
+  // [확인 질문+다음+비교 상자] 순이라 해 보기를 누른 결과를 바로 아래 패널에서 본다.
   // 패널은 화면 위에 붙어 따라오고, 레지스터 표처럼 화면보다 길어지면 패널 안에서 넘긴다.
   return (
     <Box className='grid gap-x-8 gap-y-12 break-keep wrap-break-word lg:grid-cols-12'>
-      <Box className='min-w-0 lg:col-span-7'>
+      <Box className='min-w-0 lg:col-span-6'>
         <StepList
           steps={steps}
           current={current}
@@ -202,12 +203,12 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
           done={ready ? settled.done : 0}
           last={ready ? settled.last : undefined}
           busy={busy}
+          checksSlot={checksSlot}
           onSelect={select}
-          onRestart={restartStep}
           onTry={perform}
         />
       </Box>
-      <Box className='min-w-0 lg:sticky lg:top-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:-my-6 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:py-6'>
+      <Box className='min-w-0 lg:sticky lg:top-0 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:-my-6 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:py-6'>
         <EmulatorColumn
           screenRef={screenRef}
           terminalRef={terminalRef}
@@ -222,7 +223,17 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
           notice={visibleNotice}
         />
       </Box>
-      <Box className='min-w-0 lg:col-span-7'>
+      <Stack className='min-w-0 gap-12 lg:col-span-6 lg:col-start-1'>
+        {/* 단계 본문의 확인 질문(Checks)이 포털로 여기에 그려진다. 질문이 없는 단계는 칸과 간격을 없앤다. */}
+        <div ref={setChecksSlot} className='empty:hidden' />
+        <StepNav
+          steps={steps}
+          current={current}
+          done={ready ? settled.done : 0}
+          busy={busy}
+          onSelect={select}
+          onRestart={restartStep}
+        />
         <Card>
           <Stack className='gap-4'>
             <Text heading='2' size='xl'>
@@ -236,7 +247,7 @@ export const ChapterPage = ({ content: { steps, Android } }: Props) => {
             </Collapsible>
           </Stack>
         </Card>
-      </Box>
+      </Stack>
     </Box>
   );
 };

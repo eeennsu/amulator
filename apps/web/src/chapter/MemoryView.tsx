@@ -9,6 +9,7 @@ import { BYTE_HEX_WIDTH, formatHex } from './format';
 import { usePeek } from './usePeek';
 
 const LINE_BYTES = 16;
+const NARROW_LINE_BYTES = 8;
 // pc 줄과 그 앞뒤 한 줄씩, 세 줄이다.
 const VIEW_BYTES = LINE_BYTES * 3;
 const INSTRUCTION_BYTES = 4;
@@ -32,31 +33,45 @@ export const MemoryView = ({ controller, state }: Props) => {
   if (peek.status === 'failed') return <Text tone='muted'>이 주소는 읽을 수 없다</Text>;
   const { bytes } = peek;
 
-  const rows = Array.from({ length: Math.ceil(bytes.length / LINE_BYTES) }, (_, line) => {
-    const start = line * LINE_BYTES;
-    return {
-      cells: [
-        <span className='font-mono'>{formatHex(base + start)}</span>,
-        <span className='font-mono'>
-          {Array.from(bytes.subarray(start, start + LINE_BYTES), (byte, index) => {
-            const offset = base + start + index - pc;
-            const isPc = offset >= 0 && offset < INSTRUCTION_BYTES;
-            return (
-              <span key={index}>
-                <Emphasis on={isPc} hint={offset === 0 ? 'pc' : undefined}>
-                  {formatHex(byte, BYTE_HEX_WIDTH)}
-                </Emphasis>{' '}
-              </span>
-            );
-          })}
-        </span>,
-      ],
-    };
-  });
+  // 같은 바이트를 한 줄 lineBytes개씩 나눈다.
+  const rowsOf = (lineBytes: number) =>
+    Array.from({ length: Math.ceil(bytes.length / lineBytes) }, (_, line) => {
+      const start = line * lineBytes;
+      return {
+        cells: [
+          <span className='font-mono'>{formatHex(base + start)}</span>,
+          <span className='font-mono'>
+            {Array.from(bytes.subarray(start, start + lineBytes), (byte, index) => {
+              const offset = base + start + index - pc;
+              const isPc = offset >= 0 && offset < INSTRUCTION_BYTES;
+              return (
+                <span key={index}>
+                  <Emphasis on={isPc} hint={offset === 0 ? 'pc' : undefined}>
+                    {formatHex(byte, BYTE_HEX_WIDTH)}
+                  </Emphasis>{' '}
+                </span>
+              );
+            })}
+          </span>,
+        ],
+      };
+    });
 
+  // 16바이트 한 줄은 패널 안쪽이 약 510px 넘어야 들어간다. 폰 폭과 6/6 그리드의 lg~xl 폭에서는 8바이트씩 놓는다.
   return (
     <Stack className='gap-2'>
-      <Table label='메모리' columns={COLUMNS} rows={rows} />
+      <Table
+        label='메모리'
+        columns={COLUMNS}
+        rows={rowsOf(NARROW_LINE_BYTES)}
+        className='sm:max-lg:hidden xl:hidden'
+      />
+      <Table
+        label='메모리'
+        columns={COLUMNS}
+        rows={rowsOf(LINE_BYTES)}
+        className='max-sm:hidden lg:max-xl:hidden'
+      />
       {/* 강조의 범례다. 1단계 본문 문장을 그대로 골랐다. */}
       <Text size='sm' tone='muted'>
         굵게 강조된 4바이트가 pc가 가리키는 명령어다

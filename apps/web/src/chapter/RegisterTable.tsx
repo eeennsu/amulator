@@ -14,6 +14,7 @@ const COLUMNS: TableColumn[] = [
   { label: '이름' },
   { label: '값', align: 'end' },
 ];
+const NARROW_COLUMNS = COLUMNS.slice(0, 2);
 const PER_ROW = 2;
 
 type Register = { key: string; name: string; value: number };
@@ -55,6 +56,13 @@ export const RegisterTable = ({ cpu, changed }: Props) => {
     ),
     ...x.slice(0, half).map((left, index) => pair(left, x[half + index])),
   ];
+  // 폰 폭에서는 4열이 잘리므로 한 줄에 레지스터 하나씩 같은 순서(pc·CSR, x0~x31)로 놓는다.
+  const narrowRows = [...control, ...x].map((register) => ({ cells: cells(register) }));
 
-  return <Table label='레지스터' columns={COLUMNS} rows={rows} />;
+  return (
+    <>
+      <Table label='레지스터' columns={NARROW_COLUMNS} rows={narrowRows} className='sm:hidden' />
+      <Table label='레지스터' columns={COLUMNS} rows={rows} className='max-sm:hidden' />
+    </>
+  );
 };
