@@ -1,7 +1,7 @@
 # amulator 설계: TypeScript로 만드는 브라우저 RISC-V 미니 에뮬레이터
 
 - 작성일: 2026-10-19
-- 근거 조사: [rea-windows.md](../../research/rea-windows.md), [browser-riscv-linux.md](../../research/browser-riscv-linux.md), [android-emulator-internals.md](../../research/android-emulator-internals.md)
+- 근거 조사: [rea-windows.md](../../../research/rea-windows.md), [browser-riscv-linux.md](../../../research/browser-riscv-linux.md), [android-emulator-internals.md](../../../research/android-emulator-internals.md)
 - 표기
   - "(사용자 결정)": 사용자가 정한 것
   - "(설계자 판단)": 설계자가 정했고 사용자가 반대하지 않은 것
@@ -160,7 +160,7 @@ Claude Code ⇄(stdio, MCP) MCP 서버 (Node, 세션마다 하나)
 
 ## 5. 마일스톤
 
-단계 번호는 [browser-riscv-linux.md 6.3절](../../research/browser-riscv-linux.md)의 로드맵을 따른다. 모든 마일스톤은 같은 순서로 끝난다.
+단계 번호는 [browser-riscv-linux.md 6.3절](../../../research/browser-riscv-linux.md)의 로드맵을 따른다. 모든 마일스톤은 같은 순서로 끝난다.
 
 1. 에이전트가 구현과 테스트를 끝낸다.
 2. 에이전트가 읽기 가이드(`docs/guides`)와 REA 증거(`docs/rea`)를 준비한다.

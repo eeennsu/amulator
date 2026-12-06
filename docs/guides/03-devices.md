@@ -1,6 +1,6 @@
 # 읽기 가이드 03. 장치
 
-학습 노트 `docs/learn/03-devices.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../superpowers/specs/2026-10-19-amulator-design.md)을 따른다.
+학습 노트 `docs/learn/03-devices.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../works/repo/amulator/2026-10-19-amulator-design.md)을 따른다.
 
 - 범위: 이 에뮬레이터의 메모리 버스와 UART·CLINT, 메모리 맵(M1)과, 진짜 안드로이드 에뮬레이터가 장치를 등록하고 접근을 나르는 방식(QEMU의 `MemoryRegion`, goldfish 장치)이다. 프레임버퍼는 [04 화면](04-display.md), 터치는 [05 입력](05-input.md)에서 다룬다. PLIC와 virtio-mmio는 M3 이후라 아직 코드가 없다.
 - 소스 기준: AOSP `platform/external/qemu`의 브랜치 `emu-main-dev`, 커밋 `f0c183f1cc7456ecd6f3607f2f47893768ae4334`(2026-09-15 작성, 확인일 2026-10-19). 아래 줄 번호는 이 커밋의 것이다. 로컬 바이너리는 36.3.10이고 어느 커밋에서 빌드됐는지는 미확인이다.

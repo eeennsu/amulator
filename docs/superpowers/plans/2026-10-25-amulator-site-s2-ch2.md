@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript, pnpm 워크스페이스, Vite 8, Vitest 5, React 19, `@eeennsu/web` 0.5.0, Tailwind CSS 4(`@tailwindcss/vite`), MDX 3(`@mdx-js/rollup`), xterm.js.
 
-**Spec:** [docs/superpowers/specs/2026-10-25-amulator-site-s2-ch2-design.md](../specs/2026-10-25-amulator-site-s2-ch2-design.md). 상위 설계 [2026-10-19-amulator-learning-site-design.md](../specs/2026-10-19-amulator-learning-site-design.md) 4.3·4.5절, 7·8장. 이어 받는 목록 [followups/2026-10-22-amulator-site-s1.md](../followups/2026-10-22-amulator-site-s1.md).
+**Spec:** [docs/superpowers/specs/2026-10-25-amulator-site-s2-ch2-design.md](../specs/2026-10-25-amulator-site-s2-ch2-design.md). 상위 설계 [2026-10-19-learning-site-design.md](../../works/web/learning-site/2026-10-19-learning-site-design.md) 4.3·4.5절, 7·8장. 이어 받는 목록 [2026-10-22-site-s1-followup.md](../../works/web/learning-site/2026-10-22-site-s1-followup.md).
 
 **빌더 결정(설계 9장):**
 - 라우팅: 라우터 라이브러리 없이 HTML 진입점을 하나 더한다(`chapter.html?n=<번호>`). S1의 `emulator.html?program=`과 같은 방식이고, Pages에서 새로고침해도 깨지지 않는다. 새 링크는 상대경로(`chapter.html?n=2`)로 써서 Pages 하위 경로 문제(후속 목록 S3)를 새로 만들지 않는다.

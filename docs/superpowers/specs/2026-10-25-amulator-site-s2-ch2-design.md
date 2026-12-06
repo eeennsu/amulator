@@ -1,8 +1,8 @@
 # amulator 학습 사이트 S2-1 설계: 챕터 틀과 2장 CPU
 
 - 날짜: 2026-10-25
-- 상위 설계: [2026-10-19-amulator-learning-site-design.md](2026-10-19-amulator-learning-site-design.md) 5장 S2. 그 설계의 1~4장, 7~9장을 따른다. 이 문서는 S2의 첫 묶음만 정한다.
-- 이어 받는 것: S1(가) 후속 목록 [2026-10-22-amulator-site-s1.md](../followups/2026-10-22-amulator-site-s1.md)의 "S2 첫 위젯 전에 정할 것"
+- 상위 설계: [2026-10-19-learning-site-design.md](../../works/web/learning-site/2026-10-19-learning-site-design.md) 5장 S2. 그 설계의 1~4장, 7~9장을 따른다. 이 문서는 S2의 첫 묶음만 정한다.
+- 이어 받는 것: S1(가) 후속 목록 [2026-10-22-site-s1-followup.md](../../works/web/learning-site/2026-10-22-site-s1-followup.md)의 "S2 첫 위젯 전에 정할 것"
 
 ## 1. 의도
 

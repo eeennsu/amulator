@@ -1,6 +1,6 @@
 # 읽기 가이드 01. 실행과 부팅
 
-학습 노트 `docs/learn/01-boot.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../superpowers/specs/2026-10-19-amulator-design.md)을 따른다.
+학습 노트 `docs/learn/01-boot.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../works/repo/amulator/2026-10-19-amulator-design.md)을 따른다.
 
 - 범위: 1~5절은 진짜 안드로이드 에뮬레이터의 **런처**(`emulator.exe`)가 `qemu-system-*` 본체를 골라 띄우는 부분까지다(M0). 본체가 QEMU 인자를 조립하고 게스트를 부팅하는 부분은 [android-emulator-internals.md](../research/android-emulator-internals.md) 1.3절과 2절이 이미 다룬다. 6절은 이 에뮬레이터의 부팅(ELF 로드, 진입)과 그 대응 소스다(M1).
 - 소스 기준: AOSP `platform/external/qemu`의 브랜치 `emu-main-dev`, 커밋 `f0c183f1cc7456ecd6f3607f2f47893768ae4334`(2026-09-15 작성, 확인일 2026-10-19). 아래 줄 번호는 이 커밋의 것이다. 로컬 바이너리는 에뮬레이터 36.3.10이고, 이 바이너리가 어느 커밋에서 빌드됐는지는 미확인이다(rea-windows.md 5.5절).

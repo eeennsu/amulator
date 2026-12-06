@@ -1,6 +1,6 @@
 # 읽기 가이드 02. CPU
 
-학습 노트 `docs/learn/02-cpu.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../superpowers/specs/2026-10-19-amulator-design.md)을 따른다.
+학습 노트 `docs/learn/02-cpu.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../works/repo/amulator/2026-10-19-amulator-design.md)을 따른다.
 
 - 범위: 이 에뮬레이터의 RV32IM 인터프리터(`cpu/`)와, 진짜 안드로이드 에뮬레이터가 게스트 CPU를 돌리는 방식(WHPX의 VM exit 처리와 TCG)이다. 장치 쪽 디스패치는 [03 장치](03-devices.md)에서 다룬다.
 - 소스 기준: AOSP `platform/external/qemu`의 브랜치 `emu-main-dev`, 커밋 `f0c183f1cc7456ecd6f3607f2f47893768ae4334`(2026-09-15 작성, 확인일 2026-10-19). 아래 줄 번호는 이 커밋의 것이다. 로컬 바이너리는 에뮬레이터 36.3.10이고 어느 커밋에서 빌드됐는지는 미확인이다([00-pipeline.md](../rea/00-pipeline.md)의 빌드 경로 문자열 `emu-36-3-release`는 공개 브랜치 목록에 없다).

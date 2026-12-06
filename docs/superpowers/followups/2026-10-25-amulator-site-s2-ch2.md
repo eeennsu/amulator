@@ -2,7 +2,7 @@
 
 - 작성일: 2026-11-08
 - 계획: [2026-10-25-amulator-site-s2-ch2.md](../plans/2026-10-25-amulator-site-s2-ch2.md), 설계: [2026-10-25-amulator-site-s2-ch2-design.md](../specs/2026-10-25-amulator-site-s2-ch2-design.md)
-- 출처: 태스크 리뷰와 사용자 읽기가 남긴 지적 가운데 고치지 않고 미룬 것, 실행 중 내린 판정. [S1 후속 목록](2026-10-22-amulator-site-s1.md)에서 옮겨 온 항목도 있다.
+- 출처: 태스크 리뷰와 사용자 읽기가 남긴 지적 가운데 고치지 않고 미룬 것, 실행 중 내린 판정. [S1 후속 목록](../../works/web/learning-site/2026-10-22-site-s1-followup.md)에서 옮겨 온 항목도 있다.
 
 ## 지금 상태
 

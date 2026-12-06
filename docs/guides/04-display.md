@@ -1,6 +1,6 @@
 # 읽기 가이드 04. 화면
 
-학습 노트 `docs/learn/04-display.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../superpowers/specs/2026-10-19-amulator-design.md)을 따른다.
+학습 노트 `docs/learn/04-display.md`를 쓰기 위한 읽기 가이드다. 이 파일은 노트를 대신 쓰지 않는다. 노트의 틀(질문, 진짜 에뮬레이터, 이 에뮬레이터, 차이와 이유)은 [설계 6장](../works/repo/amulator/2026-10-19-amulator-design.md)을 따른다.
 
 - 범위: 이 에뮬레이터의 프레임버퍼 장치와 canvas로 그리는 경로(M1)와, 진짜 안드로이드 에뮬레이터가 게스트의 그래픽 호출을 호스트 창으로 나르는 gfxstream 경로다. 게스트 쪽(simplefb, fbcon)은 M3b라 아직 코드가 없다.
 - **REA 증거가 없다.** 화면 경로의 핵심인 `libgfxstream_backend.dll`은 로컬 `NOTICE.csv`의 qemu(GPL-2.0-only) 줄에 없어서 REA로 열지 않는다([docs/rea/README.md](../rea/README.md) 4절). 그래서 `docs/rea/04-display.md`는 만들지 않았고, 이 가이드는 AOSP 소스만 근거로 한다. 헤드리스 본체 바이너리 쪽 접합부(`opengles`, `android_setOpenglesRenderer` 문자열)는 [internals](../research/android-emulator-internals.md) 5절 (c)가 이미 확인했고, REA로 따라가지는 않았다.

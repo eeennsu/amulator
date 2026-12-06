@@ -2,11 +2,11 @@
 
 - 작성일: 2026-10-22
 - 출처: S1(가) 계획 실행 중 태스크 리뷰와 최종 전체 리뷰(Opus)가 남긴 지적 가운데 고치지 않고 미룬 것.
-- 계획: [2026-10-21-amulator-site-s1.md](../plans/2026-10-21-amulator-site-s1.md)
+- 계획: [2026-10-21-site-s1-plan.md](2026-10-21-site-s1-plan.md)
 
 ## 다음 챕터 위젯 전에 정할 것
 
-S2-1(2장)에서 처리한 항목(공유 스냅샷 저장소, wfi 중 step, reset 뒤 booted 계약, DS Tabs 밖의 에뮬레이터 화면, design-flow 세션 위치)은 지웠다. 장치 기록 필터와 `peekMemory` 정규화는 [S2-1 후속 목록](2026-10-25-amulator-site-s2-ch2.md)으로 옮겼다.
+S2-1(2장)에서 처리한 항목(공유 스냅샷 저장소, wfi 중 step, reset 뒤 booted 계약, DS Tabs 밖의 에뮬레이터 화면, design-flow 세션 위치)은 지웠다. 장치 기록 필터와 `peekMemory` 정규화는 [S2-1 후속 목록](../../../superpowers/followups/2026-10-25-amulator-site-s2-ch2.md)으로 옮겼다.
 
 - 실행 중 `describeSnapshot`은 64 MiB gzip이 실행 루프와 경쟁해 느리다. UI는 멈춘 뒤 요청하고 계약 주석을 단다.
 - `describeSnapshot` 구간 합이 align4 패딩만큼 파일 크기보다 작다. 챕터 6 위젯에서 설명하거나 padding 구간을 둔다.
